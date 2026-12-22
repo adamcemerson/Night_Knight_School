@@ -1,6 +1,6 @@
 # Night Knight School
 
-**Night Knight School** is a fun, creative father-and-son 2D game project. Adam and his son are building a classic original *Legend of Zelda*-style **top-down action-adventure / RPG**: students learn at school by day, then venture out at night to put those lessons to work.
+**Night Knight School** is a fun, creative father-and-son 2D game project. We are building a classic original *Legend of Zelda*-style **top-down action-adventure / RPG**: students learn at school by day, then venture out at night to put those lessons to work.
 
 The tone is approachable, adventurous, and encouraging. This is a family game they are designing and making together.
 
