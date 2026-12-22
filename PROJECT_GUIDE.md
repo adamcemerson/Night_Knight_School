@@ -1,15 +1,15 @@
 # Night Knight School — Project Guide
 
-This guide is the practical companion to [`README.md`](README.md). It is written for Adam, his son, and anyone helping them build Night Knight School. The two documents share one vision: a classic original *Legend of Zelda*-style **top-down 2D** action-adventure / RPG with a Day / Night **XP-cap** loop, **Buddy the Knight** as the starter placeholder, and a growing roster of adventurers.
+This guide is the practical companion to [`README.md`](README.md). It is written for anyone cloning the repository to run, study, or extend Night Knight School. The two documents share one vision: a classic original *Legend of Zelda*-style **top-down 2D** action-adventure / RPG with a Day / Night **XP-cap** loop, **Buddy the Knight** as the starter placeholder, and a growing roster of adventurers.
 
 Use this file for:
 
-- **Where we are today** — the active folder, the current prototype, and known leftovers
-- **Where we are going** — top-down architecture, the Day / Night loop, the character roster, and small milestones toward a first playable top-down slice
+- **Current status** — the active folder, the current prototype, and known leftovers
+- **Roadmap** — top-down architecture, the Day / Night loop, the character roster, and small milestones toward a first playable top-down slice
 
 ## Shared vision (short form)
 
-Night Knight School is a fun, creative father-and-son 2D game. Students go to school by day to learn adventurer theory and practical skills such as potions. Learning raises the player's **maximum XP cap (potential)** in each area. At night, students venture into the real world, fight, and gain **real XP and actual strength** up to that cap.
+Night Knight School is a top-down 2D action-adventure / RPG. Students go to school by day to learn adventurer theory and practical skills such as potions. Learning raises the player's **maximum XP cap (potential)** in each area. At night, students venture into the real world, fight, and gain **real XP and actual strength** up to that cap.
 
 - Skip school, and growth stops at the current cap.
 - Skip night adventuring, and potential stays high while real strength stays low.
@@ -18,7 +18,7 @@ The full overview lives in [`README.md`](README.md). Keep both files in agreemen
 
 ---
 
-## Where we are today
+## Current status
 
 ### Active project folder
 
@@ -47,7 +47,7 @@ Still ahead:
 - XP-cap progression
 - The expanding playable-character roster
 
-The current Knight sprite and Buddy the Orc belong to this tutorial prototype. In the game we are building, **Buddy the Knight** is the initial placeholder playable character.
+The current Knight sprite and Buddy the Orc belong to this tutorial prototype. In the planned Night Knight School game, **Buddy the Knight** is the initial placeholder playable character.
 
 ### Known leftover: `knights/`
 
@@ -108,11 +108,11 @@ When cleanup is wanted later, keep exported builds out of the source folders or 
 
 ---
 
-## Where we are going
+## Roadmap
 
 ### Top-down Zelda-style architecture
 
-The game we are building is viewed from above, like the original *Legend of Zelda*:
+Night Knight School is viewed from above, like the original *Legend of Zelda*:
 
 - Four-direction movement on an overhead map
 - A camera that follows the player
@@ -150,9 +150,9 @@ Start with one school area and one night area so the cap is easy to see and test
 | Character | Status | Notes |
 | --- | --- | --- |
 | **Buddy the Knight** | Starter placeholder | First playable character for the top-down slice |
-| Additional knights | Planned | Adam and his son are designing more knight adventurers |
+| Additional knights | Planned | More knight adventurers for the growing roster |
 | Mages | Planned | Another adventurer archetype for the growing roster |
-| Other adventurers | Planned | Further playable characters as the family designs them |
+| Other adventurers | Planned | Further playable characters as art and design are ready |
 
 The current prototype Knight and Buddy the Orc are tutorial stand-ins. The top-down slice should introduce **Buddy the Knight** as the playable placeholder, then add roster characters as art and design are ready.
 
