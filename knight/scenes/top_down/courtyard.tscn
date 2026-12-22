@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://rkclyd0xp1fl" path="res://assets/sprites/palm_tree.png" id="6_palm"]
 [ext_resource type="FontFile" uid="uid://bmwls57mpu8ql" path="res://assets/fonts/PixelOperator8.ttf" id="4_font"]
 [ext_resource type="FontFile" uid="uid://dqq2rojh61dew" path="res://assets/fonts/PixelOperator8-Bold.ttf" id="5_fontb"]
+[ext_resource type="PackedScene" uid="uid://d8ummytrain01" path="res://scenes/top_down/training_dummy.tscn" id="7_dummy"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ground"]
 texture = ExtResource("3_tiles")
@@ -223,6 +224,9 @@ texture = SubResource("AtlasTexture_crate")
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_crate")
 
+[node name="TrainingDummy" parent="Entities" instance=ExtResource("7_dummy")]
+position = Vector2(200, 128)
+
 [node name="Buddy" parent="Entities" instance=ExtResource("2_buddy")]
 position = Vector2(160, 112)
 
@@ -249,12 +253,14 @@ text = "Day — School"
 
 [node name="ControlsLabel" type="Label" parent="HUD"]
 offset_left = 20.0
-offset_top = 154.0
+offset_top = 146.0
 offset_right = 250.0
-offset_bottom = 174.0
+offset_bottom = 178.0
 theme_override_colors/font_color = Color(1, 0.96, 0.82, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.07, 0.1, 1)
 theme_override_constants/outline_size = 4
 theme_override_fonts/font = ExtResource("4_font")
 theme_override_font_sizes/font_size = 8
-text = "WASD / Arrows: Move\nT: Toggle Day/Night"
+text = "WASD / Arrows: Move
+T: Toggle Day/Night
+Space / J: Swing"

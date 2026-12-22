@@ -2,6 +2,9 @@
 
 [ext_resource type="Texture2D" uid="uid://konl7w1v43u0" path="res://assets/sprites/knight.png" id="1_knight"]
 [ext_resource type="Script" uid="uid://b8fuvplnvjfna" path="res://scripts/top_down/buddy.gd" id="2_buddy"]
+[ext_resource type="Texture2D" uid="uid://c4hqmdhu886br" path="res://assets/sprites/sword.png" id="3_sword"]
+[ext_resource type="Texture2D" uid="uid://bf027ummvria4" path="res://assets/sprites/sword_slash.png" id="4_slash"]
+[ext_resource type="AudioStream" uid="uid://2re3veu4oifm" path="res://assets/sounds/tap.wav" id="5_swing"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_idle0"]
 atlas = ExtResource("1_knight")
@@ -159,6 +162,9 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
 size = Vector2(10, 8)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sword"]
+size = Vector2(18, 14)
+
 [node name="Buddy" type="CharacterBody2D"]
 motion_mode = 1
 script = ExtResource("2_buddy")
@@ -171,3 +177,31 @@ autoplay = "Idle"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, 6)
 shape = SubResource("RectangleShape2D_feet")
+
+[node name="SwordPivot" type="Node2D" parent="."]
+z_index = 3
+
+[node name="SwordSprite" type="Sprite2D" parent="SwordPivot"]
+visible = false
+position = Vector2(16, 0)
+texture = ExtResource("3_sword")
+
+[node name="SlashSprite" type="Sprite2D" parent="SwordPivot"]
+visible = false
+position = Vector2(20, 0)
+texture = ExtResource("4_slash")
+hframes = 3
+
+[node name="SwordHitbox" type="Area2D" parent="SwordPivot"]
+collision_layer = 0
+collision_mask = 2
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SwordPivot/SwordHitbox"]
+position = Vector2(16, 0)
+shape = SubResource("RectangleShape2D_sword")
+
+[node name="SwingSfx" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_swing")
+bus = &"SFX"

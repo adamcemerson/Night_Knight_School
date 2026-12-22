@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://d8ummytrain01"]
+
+[ext_resource type="Script" uid="uid://c7dummyhitfb01" path="res://scripts/top_down/training_dummy.gd" id="1_dummy"]
+[ext_resource type="Texture2D" uid="uid://cttr4jn4c5jpi" path="res://assets/sprites/training_dummy.png" id="2_sprite"]
+[ext_resource type="AudioStream" uid="uid://c1kl3bjentcus" path="res://assets/sounds/hurt.wav" id="3_hit"]
+[ext_resource type="FontFile" uid="uid://bmwls57mpu8ql" path="res://assets/fonts/PixelOperator8.ttf" id="4_font"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(12, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(16, 20)
+
+[node name="TrainingDummy" type="StaticBody2D"]
+script = ExtResource("1_dummy")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -12)
+texture = ExtResource("2_sprite")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 2)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+monitorable = true
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_hurt")
+
+[node name="HitLabel" type="Label" parent="."]
+offset_left = -20.0
+offset_top = -32.0
+offset_right = 20.0
+offset_bottom = -22.0
+theme_override_colors/font_color = Color(1, 0.96, 0.82, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.07, 0.1, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 8
+text = "Hits: 0"
+horizontal_alignment = 1
+
+[node name="HitSfx" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_hit")
+bus = &"SFX"
