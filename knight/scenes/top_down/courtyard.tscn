@@ -1,0 +1,260 @@
+[gd_scene format=3 uid="uid://c4yardnksroom"]
+
+[ext_resource type="Script" uid="uid://cbfaak3gpvoqy" path="res://scripts/top_down/courtyard.gd" id="1_court"]
+[ext_resource type="PackedScene" uid="uid://bq7k2n4topdn1" path="res://scenes/top_down/buddy.tscn" id="2_buddy"]
+[ext_resource type="Texture2D" uid="uid://bjdeauodwysb1" path="res://assets/sprites/world_tileset.png" id="3_tiles"]
+[ext_resource type="Texture2D" uid="uid://rkclyd0xp1fl" path="res://assets/sprites/palm_tree.png" id="6_palm"]
+[ext_resource type="FontFile" uid="uid://bmwls57mpu8ql" path="res://assets/fonts/PixelOperator8.ttf" id="4_font"]
+[ext_resource type="FontFile" uid="uid://dqq2rojh61dew" path="res://assets/fonts/PixelOperator8-Bold.ttf" id="5_fontb"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ground"]
+texture = ExtResource("3_tiles")
+texture_region_size = Vector2i(16, 16)
+0:4/0 = 0
+2:1/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_ground"]
+tile_size = Vector2i(16, 16)
+sources/0 = SubResource("TileSetAtlasSource_ground")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_walls"]
+texture = ExtResource("3_tiles")
+texture_region_size = Vector2i(16, 16)
+8:0/0 = 0
+8:1/0 = 0
+8:2/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_walls"]
+tile_size = Vector2i(16, 16)
+sources/0 = SubResource("TileSetAtlasSource_walls")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_decor"]
+texture = ExtResource("3_tiles")
+texture_region_size = Vector2i(16, 16)
+1:6/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_decor"]
+tile_size = Vector2i(16, 16)
+sources/0 = SubResource("TileSetAtlasSource_decor")
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hwall"]
+size = Vector2(320, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vwall"]
+size = Vector2(16, 192)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_palm"]
+size = Vector2(12, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pillar"]
+size = Vector2(12, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bench"]
+size = Vector2(14, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_crate"]
+size = Vector2(12, 10)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pillar"]
+atlas = ExtResource("3_tiles")
+region = Rect2(128, 0, 16, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bench"]
+atlas = ExtResource("3_tiles")
+region = Rect2(144, 48, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_crate"]
+atlas = ExtResource("3_tiles")
+region = Rect2(112, 48, 16, 16)
+
+[node name="Courtyard" type="Node2D"]
+script = ExtResource("1_court")
+
+[node name="Ground" type="TileMapLayer" parent="."]
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAQAAAABAAAAAAAAAAQAAAACAAAAAAAAAAQAAAADAAAAAAAAAAQAAAAEAAAAAAAAAAQAAAAFAAAAAAAAAAQAAAAGAAAAAAAAAAQAAAAHAAAAAAAAAAQAAAAIAAAAAAAAAAQAAAAJAAAAAAAAAAQAAAAKAAAAAAAAAAQAAAALAAAAAAAAAAQAAAAMAAAAAAAAAAQAAAANAAAAAAAAAAQAAAAOAAAAAAAAAAQAAAAPAAAAAAAAAAQAAAAQAAAAAAAAAAQAAAARAAAAAAAAAAQAAAASAAAAAAAAAAQAAAATAAAAAAAAAAQAAAAAAAEAAAAAAAQAAAABAAEAAAAAAAQAAAACAAEAAAAAAAQAAAADAAEAAAAAAAQAAAAEAAEAAAAAAAQAAAAFAAEAAAAAAAQAAAAGAAEAAAAAAAQAAAAHAAEAAAAAAAQAAAAIAAEAAAAAAAQAAAAJAAEAAAACAAEAAAAKAAEAAAACAAEAAAALAAEAAAAAAAQAAAAMAAEAAAAAAAQAAAANAAEAAAAAAAQAAAAOAAEAAAAAAAQAAAAPAAEAAAAAAAQAAAAQAAEAAAAAAAQAAAARAAEAAAAAAAQAAAASAAEAAAAAAAQAAAATAAEAAAAAAAQAAAAAAAIAAAAAAAQAAAABAAIAAAAAAAQAAAACAAIAAAAAAAQAAAADAAIAAAAAAAQAAAAEAAIAAAAAAAQAAAAFAAIAAAAAAAQAAAAGAAIAAAAAAAQAAAAHAAIAAAAAAAQAAAAIAAIAAAAAAAQAAAAJAAIAAAACAAEAAAAKAAIAAAACAAEAAAALAAIAAAAAAAQAAAAMAAIAAAAAAAQAAAANAAIAAAAAAAQAAAAOAAIAAAAAAAQAAAAPAAIAAAAAAAQAAAAQAAIAAAAAAAQAAAARAAIAAAAAAAQAAAASAAIAAAAAAAQAAAATAAIAAAAAAAQAAAAAAAMAAAAAAAQAAAABAAMAAAAAAAQAAAACAAMAAAAAAAQAAAADAAMAAAAAAAQAAAAEAAMAAAAAAAQAAAAFAAMAAAAAAAQAAAAGAAMAAAAAAAQAAAAHAAMAAAAAAAQAAAAIAAMAAAAAAAQAAAAJAAMAAAACAAEAAAAKAAMAAAACAAEAAAALAAMAAAAAAAQAAAAMAAMAAAAAAAQAAAANAAMAAAAAAAQAAAAOAAMAAAAAAAQAAAAPAAMAAAAAAAQAAAAQAAMAAAAAAAQAAAARAAMAAAAAAAQAAAASAAMAAAAAAAQAAAATAAMAAAAAAAQAAAAAAAQAAAAAAAQAAAABAAQAAAAAAAQAAAACAAQAAAAAAAQAAAADAAQAAAAAAAQAAAAEAAQAAAAAAAQAAAAFAAQAAAAAAAQAAAAGAAQAAAAAAAQAAAAHAAQAAAAAAAQAAAAIAAQAAAAAAAQAAAAJAAQAAAACAAEAAAAKAAQAAAACAAEAAAALAAQAAAAAAAQAAAAMAAQAAAAAAAQAAAANAAQAAAAAAAQAAAAOAAQAAAAAAAQAAAAPAAQAAAAAAAQAAAAQAAQAAAAAAAQAAAARAAQAAAAAAAQAAAASAAQAAAAAAAQAAAATAAQAAAAAAAQAAAAAAAUAAAAAAAQAAAABAAUAAAACAAEAAAACAAUAAAACAAEAAAADAAUAAAACAAEAAAAEAAUAAAACAAEAAAAFAAUAAAACAAEAAAAGAAUAAAACAAEAAAAHAAUAAAACAAEAAAAIAAUAAAACAAEAAAAJAAUAAAACAAEAAAAKAAUAAAACAAEAAAALAAUAAAACAAEAAAAMAAUAAAACAAEAAAANAAUAAAACAAEAAAAOAAUAAAACAAEAAAAPAAUAAAACAAEAAAAQAAUAAAACAAEAAAARAAUAAAACAAEAAAASAAUAAAACAAEAAAATAAUAAAAAAAQAAAAAAAYAAAAAAAQAAAABAAYAAAACAAEAAAACAAYAAAACAAEAAAADAAYAAAACAAEAAAAEAAYAAAACAAEAAAAFAAYAAAACAAEAAAAGAAYAAAACAAEAAAAHAAYAAAACAAEAAAAIAAYAAAACAAEAAAAJAAYAAAACAAEAAAAKAAYAAAACAAEAAAALAAYAAAACAAEAAAAMAAYAAAACAAEAAAANAAYAAAACAAEAAAAOAAYAAAACAAEAAAAPAAYAAAACAAEAAAAQAAYAAAACAAEAAAARAAYAAAACAAEAAAASAAYAAAACAAEAAAATAAYAAAAAAAQAAAAAAAcAAAAAAAQAAAABAAcAAAAAAAQAAAACAAcAAAAAAAQAAAADAAcAAAAAAAQAAAAEAAcAAAAAAAQAAAAFAAcAAAAAAAQAAAAGAAcAAAAAAAQAAAAHAAcAAAAAAAQAAAAIAAcAAAAAAAQAAAAJAAcAAAACAAEAAAAKAAcAAAACAAEAAAALAAcAAAAAAAQAAAAMAAcAAAAAAAQAAAANAAcAAAAAAAQAAAAOAAcAAAAAAAQAAAAPAAcAAAAAAAQAAAAQAAcAAAAAAAQAAAARAAcAAAAAAAQAAAASAAcAAAAAAAQAAAATAAcAAAAAAAQAAAAAAAgAAAAAAAQAAAABAAgAAAAAAAQAAAACAAgAAAAAAAQAAAADAAgAAAAAAAQAAAAEAAgAAAAAAAQAAAAFAAgAAAAAAAQAAAAGAAgAAAAAAAQAAAAHAAgAAAAAAAQAAAAIAAgAAAAAAAQAAAAJAAgAAAACAAEAAAAKAAgAAAACAAEAAAALAAgAAAAAAAQAAAAMAAgAAAAAAAQAAAANAAgAAAAAAAQAAAAOAAgAAAAAAAQAAAAPAAgAAAAAAAQAAAAQAAgAAAAAAAQAAAARAAgAAAAAAAQAAAASAAgAAAAAAAQAAAATAAgAAAAAAAQAAAAAAAkAAAAAAAQAAAABAAkAAAAAAAQAAAACAAkAAAAAAAQAAAADAAkAAAAAAAQAAAAEAAkAAAAAAAQAAAAFAAkAAAAAAAQAAAAGAAkAAAAAAAQAAAAHAAkAAAAAAAQAAAAIAAkAAAAAAAQAAAAJAAkAAAACAAEAAAAKAAkAAAACAAEAAAALAAkAAAAAAAQAAAAMAAkAAAAAAAQAAAANAAkAAAAAAAQAAAAOAAkAAAAAAAQAAAAPAAkAAAAAAAQAAAAQAAkAAAAAAAQAAAARAAkAAAAAAAQAAAASAAkAAAAAAAQAAAATAAkAAAAAAAQAAAAAAAoAAAAAAAQAAAABAAoAAAAAAAQAAAACAAoAAAAAAAQAAAADAAoAAAAAAAQAAAAEAAoAAAAAAAQAAAAFAAoAAAAAAAQAAAAGAAoAAAAAAAQAAAAHAAoAAAAAAAQAAAAIAAoAAAAAAAQAAAAJAAoAAAACAAEAAAAKAAoAAAACAAEAAAALAAoAAAAAAAQAAAAMAAoAAAAAAAQAAAANAAoAAAAAAAQAAAAOAAoAAAAAAAQAAAAPAAoAAAAAAAQAAAAQAAoAAAAAAAQAAAARAAoAAAAAAAQAAAASAAoAAAAAAAQAAAATAAoAAAAAAAQAAAAAAAsAAAAAAAQAAAABAAsAAAAAAAQAAAACAAsAAAAAAAQAAAADAAsAAAAAAAQAAAAEAAsAAAAAAAQAAAAFAAsAAAAAAAQAAAAGAAsAAAAAAAQAAAAHAAsAAAAAAAQAAAAIAAsAAAAAAAQAAAAJAAsAAAAAAAQAAAAKAAsAAAAAAAQAAAALAAsAAAAAAAQAAAAMAAsAAAAAAAQAAAANAAsAAAAAAAQAAAAOAAsAAAAAAAQAAAAPAAsAAAAAAAQAAAAQAAsAAAAAAAQAAAARAAsAAAAAAAQAAAASAAsAAAAAAAQAAAATAAsAAAAAAAQAAAA=")
+tile_set = SubResource("TileSet_ground")
+
+[node name="Decor" type="TileMapLayer" parent="."]
+z_index = 1
+tile_map_data = PackedByteArray("AAADAAMAAAABAAYAAAAQAAMAAAABAAYAAAADAAkAAAABAAYAAAAQAAkAAAABAAYAAAAGAAgAAAABAAYAAAANAAIAAAABAAYAAAA=")
+tile_set = SubResource("TileSet_decor")
+
+[node name="Walls" type="TileMapLayer" parent="."]
+z_index = 2
+tile_map_data = PackedByteArray("AAAAAAAAAAAIAAAAAAABAAAAAAAIAAAAAAACAAAAAAAIAAAAAAADAAAAAAAIAAAAAAAEAAAAAAAIAAAAAAAFAAAAAAAIAAAAAAAGAAAAAAAIAAAAAAAHAAAAAAAIAAAAAAAIAAAAAAAIAAAAAAAJAAAAAAAIAAAAAAAKAAAAAAAIAAAAAAALAAAAAAAIAAAAAAAMAAAAAAAIAAAAAAANAAAAAAAIAAAAAAAOAAAAAAAIAAAAAAAPAAAAAAAIAAAAAAAQAAAAAAAIAAAAAAARAAAAAAAIAAAAAAASAAAAAAAIAAAAAAATAAAAAAAIAAAAAAAAAAEAAAAIAAEAAAATAAEAAAAIAAEAAAAAAAIAAAAIAAEAAAATAAIAAAAIAAEAAAAAAAMAAAAIAAEAAAATAAMAAAAIAAEAAAAAAAQAAAAIAAEAAAATAAQAAAAIAAEAAAAAAAUAAAAIAAEAAAATAAUAAAAIAAEAAAAAAAYAAAAIAAEAAAATAAYAAAAIAAEAAAAAAAcAAAAIAAEAAAATAAcAAAAIAAEAAAAAAAgAAAAIAAEAAAATAAgAAAAIAAEAAAAAAAkAAAAIAAEAAAATAAkAAAAIAAEAAAAAAAoAAAAIAAEAAAATAAoAAAAIAAEAAAAAAAsAAAAIAAIAAAABAAsAAAAIAAIAAAACAAsAAAAIAAIAAAADAAsAAAAIAAIAAAAEAAsAAAAIAAIAAAAFAAsAAAAIAAIAAAAGAAsAAAAIAAIAAAAHAAsAAAAIAAIAAAAIAAsAAAAIAAIAAAAJAAsAAAAIAAIAAAAKAAsAAAAIAAIAAAALAAsAAAAIAAIAAAAMAAsAAAAIAAIAAAANAAsAAAAIAAIAAAAOAAsAAAAIAAIAAAAPAAsAAAAIAAIAAAAQAAsAAAAIAAIAAAARAAsAAAAIAAIAAAASAAsAAAAIAAIAAAATAAsAAAAIAAIAAAA=")
+tile_set = SubResource("TileSet_walls")
+
+[node name="WallBodies" type="Node2D" parent="."]
+
+[node name="WallNorth" type="StaticBody2D" parent="WallBodies"]
+position = Vector2(160, 8)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallBodies/WallNorth"]
+shape = SubResource("RectangleShape2D_hwall")
+
+[node name="WallSouth" type="StaticBody2D" parent="WallBodies"]
+position = Vector2(160, 184)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallBodies/WallSouth"]
+shape = SubResource("RectangleShape2D_hwall")
+
+[node name="WallWest" type="StaticBody2D" parent="WallBodies"]
+position = Vector2(8, 96)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallBodies/WallWest"]
+shape = SubResource("RectangleShape2D_vwall")
+
+[node name="WallEast" type="StaticBody2D" parent="WallBodies"]
+position = Vector2(312, 96)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallBodies/WallEast"]
+shape = SubResource("RectangleShape2D_vwall")
+
+[node name="Entities" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="PalmNorthWest" type="StaticBody2D" parent="Entities"]
+position = Vector2(56, 72)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/PalmNorthWest"]
+position = Vector2(0, -32)
+texture = ExtResource("6_palm")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Entities/PalmNorthWest"]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_palm")
+
+[node name="PalmNorthEast" type="StaticBody2D" parent="Entities"]
+position = Vector2(264, 72)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/PalmNorthEast"]
+position = Vector2(0, -32)
+texture = ExtResource("6_palm")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Entities/PalmNorthEast"]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_palm")
+
+[node name="PalmSouthWest" type="StaticBody2D" parent="Entities"]
+position = Vector2(56, 152)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/PalmSouthWest"]
+position = Vector2(0, -32)
+texture = ExtResource("6_palm")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Entities/PalmSouthWest"]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_palm")
+
+[node name="PalmSouthEast" type="StaticBody2D" parent="Entities"]
+position = Vector2(264, 152)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/PalmSouthEast"]
+position = Vector2(0, -32)
+texture = ExtResource("6_palm")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Entities/PalmSouthEast"]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_palm")
+
+[node name="PillarWest" type="StaticBody2D" parent="Entities"]
+position = Vector2(104, 96)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/PillarWest"]
+position = Vector2(0, -12)
+texture = SubResource("AtlasTexture_pillar")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Entities/PillarWest"]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_pillar")
+
+[node name="PillarEast" type="StaticBody2D" parent="Entities"]
+position = Vector2(216, 96)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/PillarEast"]
+position = Vector2(0, -12)
+texture = SubResource("AtlasTexture_pillar")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Entities/PillarEast"]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_pillar")
+
+[node name="BenchNorth" type="StaticBody2D" parent="Entities"]
+position = Vector2(160, 48)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/BenchNorth"]
+position = Vector2(0, -6)
+texture = SubResource("AtlasTexture_bench")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Entities/BenchNorth"]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_bench")
+
+[node name="BenchSouth" type="StaticBody2D" parent="Entities"]
+position = Vector2(160, 144)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/BenchSouth"]
+position = Vector2(0, -6)
+texture = SubResource("AtlasTexture_bench")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Entities/BenchSouth"]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_bench")
+
+[node name="CrateWest" type="StaticBody2D" parent="Entities"]
+position = Vector2(88, 48)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/CrateWest"]
+position = Vector2(0, -6)
+texture = SubResource("AtlasTexture_crate")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Entities/CrateWest"]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_crate")
+
+[node name="CrateEast" type="StaticBody2D" parent="Entities"]
+position = Vector2(232, 144)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/CrateEast"]
+position = Vector2(0, -6)
+texture = SubResource("AtlasTexture_crate")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Entities/CrateEast"]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_crate")
+
+[node name="Buddy" parent="Entities" instance=ExtResource("2_buddy")]
+position = Vector2(160, 112)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(160, 96)
+enabled = true
+
+[node name="CanvasModulate" type="CanvasModulate" parent="."]
+color = Color(1, 0.95, 0.84, 1)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="PhaseLabel" type="Label" parent="HUD"]
+offset_left = 20.0
+offset_top = 18.0
+offset_right = 180.0
+offset_bottom = 30.0
+theme_override_colors/font_color = Color(1, 0.96, 0.82, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.07, 0.1, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("5_fontb")
+theme_override_font_sizes/font_size = 8
+text = "Day — School"
+
+[node name="ControlsLabel" type="Label" parent="HUD"]
+offset_left = 20.0
+offset_top = 154.0
+offset_right = 250.0
+offset_bottom = 174.0
+theme_override_colors/font_color = Color(1, 0.96, 0.82, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.07, 0.1, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 8
+text = "WASD / Arrows: Move\nT: Toggle Day/Night"
