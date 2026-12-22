@@ -1,114 +1,183 @@
 # Night Knight School — Project Guide
 
-This guide is a handoff for a developer returning to the repository after time away. It describes the project as it exists now and separates observed facts from assumptions and recommendations. The authoritative Godot project is `knight/`.
+This guide is the practical companion to [`README.md`](README.md). It is written for Adam, his son, and anyone helping them build Night Knight School. The two documents share one vision: a classic original *Legend of Zelda*-style **top-down 2D** action-adventure / RPG with a Day / Night **XP-cap** loop, **Buddy the Knight** as the starter placeholder, and a growing roster of adventurers.
 
-## Purpose and current status
+Use this file for:
 
-**Observed:** Night Knight School is intended to be a 2D side-scrolling action-adventure set around a knight school. The current playable work in `knight/` is a small platforming prototype: the knight moves and jumps through a tile-based level, collects coins, and can hit hazards. A score label and restart-on-death flow are present.
+- **Where we are today** — the active folder, the current prototype, and known leftovers
+- **Where we are going** — top-down architecture, the Day / Night loop, the character roster, and small milestones toward a first playable top-down slice
 
-**Observed:** The repository's root `README.md` contains a game design document (GDD) describing a much broader game. Many GDD features are plans, not implemented systems; see [Planned features not implemented](#planned-features-not-implemented).
+## Shared vision (short form)
 
-**Assessment:** Treat this as an early learning prototype, not as a complete implementation of the GDD. Prefer small, visible steps and straightforward code that is easy for a new Godot learner to understand.
+Night Knight School is a fun, creative father-and-son 2D game. Students go to school by day to learn adventurer theory and practical skills such as potions. Learning raises the player's **maximum XP cap (potential)** in each area. At night, students venture into the real world, fight, and gain **real XP and actual strength** up to that cap.
 
-## Which project to open
+- Skip school, and growth stops at the current cap.
+- Skip night adventuring, and potential stays high while real strength stays low.
 
-Open **`knight/project.godot`** and make changes in `knight/`. The repository also contains a `knights/` Godot project. The two folders were both present in the initial Git commit and began as very similar copies; subsequent development history changes `knight/`, while `knights/` remains a smaller, older snapshot. The fuller gameplay, later player animations, input settings, music setup, coin scoring, and enemy scenes are in `knight/`.
+The full overview lives in [`README.md`](README.md). Keep both files in agreement whenever the vision changes.
 
-The user has confirmed that the two directories arose from poor file practices and has designated `knight/` as authoritative. Keep both directories in place for now; do not treat `knights/` as the active source or silently consolidate them.
+---
 
-## Opening and running
+## Where we are today
+
+### Active project folder
+
+Open **`knight/project.godot`** and make changes in **`knight/`**.
+
+`knight/project.godot` declares Godot feature compatibility `4.7` and renderer `Forward Plus`. The configured main scene is `res://scenes/game.tscn`. The project window title is still `Knights`.
+
+### Current prototype
+
+`knight/` is an early **side-scrolling platformer prototype** started from the Brackeys Godot tutorial. It is useful scaffolding while the project transitions to top-down play. The finished Night Knight School game is still ahead.
+
+What the current prototype includes:
+
+- A Knight character that moves left and right, jumps, and plays Idle / Run / Jump animations
+- **Buddy the Orc**, a second character scene added as a travel companion; two-player controls are incomplete
+- Coins that raise a session score
+- A green slime that patrols and is dangerous on contact
+- A fall killzone, plus a short slow-motion restart after a hit
+- Background music through a `Music` autoload
+
+Still ahead:
+
+- Top-down overhead movement, camera, maps, and combat
+- The school / daytime system
+- Potions
+- XP-cap progression
+- The expanding playable-character roster
+
+The current Knight sprite and Buddy the Orc belong to this tutorial prototype. In the game we are building, **Buddy the Knight** is the initial placeholder playable character.
+
+### Known leftover: `knights/`
+
+The repository also contains `knights/`, an older leftover copy from the initial commit. Both folders began as similar tutorial projects. Later work landed in `knight/`. `knights/` is a smaller snapshot: it has a simpler player script, no Orc companion, and no score / slime / music setup from the later `knight/` work.
+
+Keep both directories in place for now. Open `knight/`. Treat `knight/` as the active source.
+
+### Opening and running
 
 1. Open Godot Project Manager.
-2. Choose **Import** and select `knight/project.godot` (or open that file directly with Godot).
-3. Open the imported project and use **F5 / Run Project** to run the configured main scene. **F6 / Run Current Scene** runs whichever scene is currently open in the editor.
+2. Choose **Import** and select `knight/project.godot`, or open that file directly.
+3. Press **F5 / Run Project** to run the main scene. **F6 / Run Current Scene** runs the scene currently open in the editor.
 
-The configured main scene is `res://scenes/game.tscn`. The project declares Godot feature compatibility `4.7` and renderer `Forward Plus` in `knight/project.godot`. This is the declared project feature version, not a verified statement about which Godot executable is installed. The project was not launched as part of this guide, so runtime behavior and export success are not verified here.
+Current prototype controls use the arrow keys to move and Space to jump. Input actions named `P1 ...` and `P2 ...` exist in `knight/project.godot`; both sets currently map to those same keys. `knight/scripts/player.gd` reads the `P2` actions.
 
-## High-level organization
+### Current scenes and scripts
 
-`knight/scenes/game.tscn` is the level composition: it contains the map layers, score manager and label, player instances, camera, coins, platforms, slime, and fall killzone. Reusable gameplay objects are separate scenes under `knight/scenes/`; scripts are attached to the relevant scenes and keep most behaviors local to those objects. Visual, audio, and font assets live under `knight/assets/`.
+`knight/scenes/game.tscn` is the current level. It composes tile-map layers, the Knight, Buddy the Orc, a camera, coins, platforms, a slime, a score label, and a fall boundary. Reusable objects live under `knight/scenes/`. Scripts stay close to the objects they control. Art, audio, and fonts live under `knight/assets/`.
 
-### Important scenes and scripts
+| File | Responsibility in the current prototype |
+| --- | --- |
+| `knight/scenes/game.tscn` | Main side-scrolling level |
+| `knight/scenes/player.tscn` | Knight body, collision, sprite frames, and player script |
+| `knight/scenes/player2.tscn` | Buddy the Orc companion scene; uses the same player movement script |
+| `knight/scripts/player.gd` | Gravity, jump, horizontal movement, sprite flip, Idle / Run / Jump |
+| `knight/scenes/coin.tscn`, `knight/scripts/coin.gd` | Coin pickup, sound, and score award |
+| `knight/scripts/game_manager.gd` | Session score and score label |
+| `knight/scenes/green_slime_idle.tscn`, `knight/scenes/green_slime_idle.gd` | Slime patrol; contact is hazardous |
+| `knight/scenes/killzone.tscn`, `knight/scripts/killzone.gd` | Slow-motion death, then reload the current scene |
+| `knight/scenes/platform.tscn` | Reusable one-way platform |
+| `knight/scenes/music.tscn` | Background music player |
 
-| File | Responsibility |
-|---|---|
-| `knight/scenes/game.tscn` | Main level. Composes the tile map layers, player(s), camera, platforms, coins, slime, score display, and fall boundary. |
-| `knight/scenes/player.tscn` | Character body, collision shape, knight sprite frames, and player script. Has Idle, Run, and Jump animations. |
-| `knight/scenes/player2.tscn` | Second knight scene referenced by the main level. It uses the player movement script; the current settings do not give it an independent set of keyboard controls. |
-| `knight/scripts/player.gd` | Applies gravity and jump, reads horizontal input, moves the character, flips the sprite, and chooses Idle/Run/Jump animation. |
-| `knight/scenes/coin.tscn`, `knight/scripts/coin.gd` | Animated coin and pickup sound; on body entry, awards a point through the game manager and plays its pickup animation. |
-| `knight/scripts/game_manager.gd` | Holds the session score and updates `ScoreLabel` when a point is awarded. |
-| `knight/scenes/green_slime_idle.tscn`, `knight/scenes/green_slime_idle.gd` | Green slime animation, raycasts, and simple left-right patrol. Its nested killzone makes contact hazardous. |
-| `knight/scenes/killzone.tscn`, `knight/scripts/killzone.gd` | Area that starts a short slow-motion death sequence, then reloads the current scene. Used for the slime and the level's fall boundary. |
-| `knight/scenes/platform.tscn` | Reusable one-way platform. The main level animates one platform horizontally. |
-| `knight/scenes/music.tscn` | Audio player for background music, configured to autoplay on the Music bus. |
+`knight/project.godot` registers `Music` as an autoload so music can continue across scene reloads. `default_bus_layout.tres` defines Music and SFX buses. Web and macOS export presets live in `knight/export_presets.cfg`.
 
-### Autoload and project settings
+### Current prototype loop
 
-`knight/project.godot` registers a `Music` autoload using `scenes/music.tscn`. This keeps music playback outside the level scene so it can persist across scene reloads. `default_bus_layout.tres` defines the Music and SFX buses. The project also has Web and macOS export presets in `knight/export_presets.cfg`.
+The playable loop today is: traverse the side-scrolling level, jump between surfaces, collect coins, avoid the slime and falling, and restart after a hit. Score resets when the scene reloads. Save data and Day / Night progression are still ahead.
 
-The configured viewport is 2700 × 1000 with `canvas_items` stretch and `expand` aspect. Input actions named `P1 ...` and `P2 ...` are defined. Both sets currently map to the same keyboard keys: Space for jump and the left/right arrow keys for movement.
+### Known prototype issues
 
-## Current gameplay and loop
+These notes describe the current starter project. Confirm them in the editor before larger changes.
 
-**Observed mechanics:**
+- **Two project directories:** `knight/` is active; `knights/` can be opened by accident.
+- **Two character instances:** `game.tscn` places both the Knight and Buddy the Orc. Both currently share `player.gd` and the same keys, so companion / two-player behavior is unfinished.
+- **Collision layers:** the Knight instance in `game.tscn` uses collision layer 2. Coin and killzone areas use collision mask 2. Check Buddy the Orc's collision and input in Godot before relying on that scene.
+- **Stopping feel:** with no input, `player.gd` uses `move_toward(velocity.x, 0, SPEED)` without scaling by `delta`, so deceleration can depend on the physics tick rate.
+- **Death handling:** `killzone.gd` looks for a child named `CollisionShape2D` on the body that entered. That assumes a specific node layout.
+- **Project naming:** `config/name` is `Knights`; the game is Night Knight School.
+- **Large viewport:** the configured viewport is 2700 × 1000. Revisit window and camera size when the top-down slice starts.
+- **Exports mixed with source:** web and macOS export files sit in `knight/` beside the source. Git history shows some exports were added before later gameplay edits, so they may not match the current scenes.
+- **Unused tutorial assets:** extra Orc sheets, fruit, purple slime, and several sound effects are in the asset folders and are not all used by the current scenes.
 
-- Move horizontally and jump; gravity is applied while airborne.
-- The knight faces the movement direction and switches among idle, running, and jump animations.
-- Coins increment a session score, update a label, and play a pickup animation/sound.
-- A green slime patrols and is dangerous on contact.
-- Falling into the bottom world-boundary killzone is also dangerous.
-- A hit triggers a brief half-speed sequence, then reloads the current scene. The score is held in the scene's game manager, so it resets on reload.
-- A horizontally animated platform offers another basic traversal obstacle.
+### Exports and generated files
 
-The current main loop is: traverse the level, jump between surfaces, collect coins, avoid the slime and falling, and restart after a hit. There is no implemented save/progression loop.
+The Web and macOS presets target `./nighKnightSchool2.html` and `./nighKnightSchool2.dmg`. Multiple web-export artifacts are checked into `knight/`, including a second set named `nighKnightSchool`. Godot's `.godot/` folders are editor cache and are ignored by Git. `.import` sidecar files beside assets are tracked import metadata.
 
-## Known inconsistencies, technical debt, and risks
+When cleanup is wanted later, keep exported builds out of the source folders or in a Git-ignored build-output directory. Leave the two-folder layout unchanged until there is an explicit decision to consolidate.
 
-These are observations from the checked-in files; behavior should be confirmed in the editor before making larger changes.
+---
 
-- **Two project directories:** `knight/` is authoritative, but `knights/` remains and can be opened accidentally. Its project settings and gameplay scenes differ from the active project.
-- **Two player instances and unclear input intent:** `game.tscn` instantiates both `Player` and `Player2`. The current `player.gd` reads only `P2` actions, and both P1 and P2 actions map to the same keys. The actual intended single-player/two-player behavior is not established.
-- **Possible collision filtering mismatch:** the main `Player` has collision layer 2, and the coin and killzone areas use collision mask 2. Check `Player2`'s effective collision layer and input behavior in Godot before relying on it as a second playable character.
-- **Frame-rate-sensitive stopping:** the no-input branch in `player.gd` uses `move_toward(velocity.x, 0, SPEED)` without scaling the change by `delta`. This can make deceleration depend on the physics tick rate.
-- **Assumed node structure in death handling:** `killzone.gd` directly looks for a child named `CollisionShape2D` on whichever body enters it. That works only for bodies with that expected node.
-- **Project naming:** `config/name` is `Knights`, while the GDD calls the game Night Knight School.
-- **Large viewport:** 2700 × 1000 is unusually large for a pixel-art prototype. Confirm the intended window and camera experience on target devices before changing it.
-- **Exports are mixed with source:** exported web/macOS output files and icon variants are stored directly in `knight/`; see [Exports and generated files](#exports-and-generated-files).
-- **Unused or unverified assets:** the Orc sprite sheets and several sound effects exist in assets, but are not part of the current described gameplay scenes. Their future use is unknown.
-- **No runtime validation in this handoff:** this guide is based on project files and Git history; the game was not run or exported.
+## Where we are going
 
-## Planned features not implemented
+### Top-down Zelda-style architecture
 
-The GDD in the root `README.md` describes ideas that are not present in the current gameplay code. They should not be assumed to exist:
+The game we are building is viewed from above, like the original *Legend of Zelda*:
 
-- Day and night phases, class attendance, studying, and school progression.
-- Weapon combat and switching among sword, axe, spear, and bow; the current knight has no attack implementation.
-- Health, dawn/curfew countdown, checkpoints, failure penalties, tuition credits, GPA, shops, crafting, and skill trees.
-- NPC dialogue, chests, classroom doors, and interaction controls.
-- Variable jump height, acceleration-based movement, and several planned hazards such as spikes, crumbling ledges, and swinging chandeliers.
-- Boss encounters and the story/act progression described in the GDD.
-- Gamepad controls and the GDD's A/D movement scheme. The current custom keyboard actions use Space and arrow keys.
+- Four-direction movement on an overhead map
+- A camera that follows the player
+- Rooms, paths, school spaces, and outdoor night areas
+- Simple, readable combat and interaction
+- Clear feedback for health, XP, XP cap, and items such as potions
 
-## Recommended development direction and immediate next steps
+A practical Godot shape for that slice:
 
-**Recommendation:** Keep the working scope small. A polished, understandable platforming loop is a better foundation for this learning project than starting several large RPG systems at once.
+| Piece | Role |
+| --- | --- |
+| Player scene | Buddy the Knight (placeholder), four-direction movement, facing, and a basic attack |
+| World / room scenes | Overhead maps with walls, doors, and spawn points |
+| Camera | Follows the player; stays readable on a modest pixel-art viewport |
+| Enemies | Simple night-world monsters that can be fought for XP |
+| HUD | Health, current XP, XP cap, and equipped potion or item |
+| Day scene / flow | School lessons and potion practice that raise the XP cap |
+| Night scene / flow | Real-world adventuring where combat grants XP up to the cap |
+| Game state | Remembers XP, XP cap, learned skills, and potions across day and night |
 
-1. Decide whether the next playable target is single-player or local two-player, then clarify the intended player instances and controls.
-2. Make one short level loop feel complete: movement and jumping, clear coin feedback, and a predictable hazard/restart experience.
-3. Choose one small feature from the GDD (for example, a basic attack or a simple checkpoint) and implement it as a separately testable scene/script behavior before adding broader progression systems.
+Keep the current side-scrolling `game.tscn` available as a reference while the first top-down scene is built. New top-down work can live in new scenes so the starter prototype stays runnable until the overhead slice replaces it.
 
-**Structure recommendation for later:** The user has asked to leave the two-folder layout unchanged for now. When cleanup is desired, make it clear which Godot project to open and keep exported builds out of the source folders or in a Git-ignored build-output directory. Do not consolidate folders without an explicit decision.
+### Day / Night XP-cap loop
 
-## Exports and generated files
+Build the loop in the same terms as the README:
 
-The Web and macOS presets in `knight/export_presets.cfg` target `./nighKnightSchool2.html` and `./nighKnightSchool2.dmg`. Multiple web-export artifacts (`.wasm`, `.pck`, `.js`, service worker, manifest, and related icon files) are checked into `knight/` alongside the source. A second set of web output uses the `nighKnightSchool` name. Git history shows exported files were added before later gameplay edits, so they may not match the current source; their exact freshness has not been confirmed.
+1. **Day (School):** lessons teach adventurer theory and practical skills, including potions. Example lessons: healing potions for after a fight, fire potions for during a fight. Completing learning **raises the XP cap** in the related area.
+2. **Night (Real world):** the player explores, fights, and earns **real XP and strength**, never above the current cap.
+3. **Synergy:** school without night practice leaves potential unused. Night practice without school hits the cap and stops growth.
 
-Godot's `.godot/` directories are editor/cache output and are ignored by Git. The `.import` sidecar files beside assets are tracked import metadata. Do not confuse these sidecars with the large exported application builds.
+Start with one school area and one night area so the cap is easy to see and test.
 
-## Confidence and open questions
+### Character roster plan
 
-- The authoritative directory is not an inference: the project owner explicitly designated `knight/`.
-- Git history supports `knights/` being an older parallel copy, but does not document why both folders were created or which one the owner originally intended to continue.
-- The intent behind the two player nodes, the expected target display resolution, and whether existing exports are still useful are not clear from the files alone.
-- Godot feature compatibility is declared as `4.7`; the installed editor/runtime version and current runtime behavior have not been verified.
+| Character | Status | Notes |
+| --- | --- | --- |
+| **Buddy the Knight** | Starter placeholder | First playable character for the top-down slice |
+| Additional knights | Planned | Adam and his son are designing more knight adventurers |
+| Mages | Planned | Another adventurer archetype for the growing roster |
+| Other adventurers | Planned | Further playable characters as the family designs them |
+
+The current prototype Knight and Buddy the Orc are tutorial stand-ins. The top-down slice should introduce **Buddy the Knight** as the playable placeholder, then add roster characters as art and design are ready.
+
+### Concrete milestones to a first playable top-down slice
+
+Work in small, playable steps. Each milestone should be easy to run with F5 and easy to explain.
+
+1. **Top-down test room.** Add a new overhead scene with a floor, walls, and a spawn point. Leave the current side-scrolling main scene in the project until the new scene is ready to become the default.
+2. **Buddy the Knight moves in four directions.** Create a placeholder player that walks up, down, left, and right, faces the move direction, and stops cleanly. Top-down movement uses walking on the map plane.
+3. **Camera and collision.** Follow Buddy with a top-down camera. Walk into walls and stop. Keep the viewport modest and readable.
+4. **One night encounter.** Add one simple enemy, a basic attack, and a clear win / retry after a fight.
+5. **XP with a visible cap.** Award XP for the fight. Show current XP and the XP cap on the HUD. Stop XP gain when the cap is reached.
+6. **One school lesson.** Add a short day activity that raises the XP cap in that area, then return to night adventuring so the new cap can be used.
+7. **One potion.** Teach and use a single potion: a healing potion after a fight, or a fire potion during a fight.
+8. **Day then night, then day again.** Connect one school visit and one night outing so the XP-cap synergy is playable from start to finish.
+
+After that first slice, expand maps, add more lessons and potions, and bring in the next playable characters from the roster.
+
+### Working agreements
+
+- Change the active project in `knight/`.
+- Keep [`README.md`](README.md) and this guide aligned on genre, characters, the Day / Night XP-cap loop, and current status.
+- Prefer small scenes and readable scripts that a new Godot learner can follow.
+- Treat tutorial leftovers, including `knights/` and checked-in exports, as known clutter until a later cleanup.
+
+## Credits
+
+Current prototype art, sound, music, and fonts come from the Brackeys tutorial pack. See [`knight/assets/LICENSE & CREDITS.txt`](knight/assets/LICENSE%20&%20CREDITS.txt). Repository source is under the MIT [`LICENSE`](LICENSE).
