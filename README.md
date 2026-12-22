@@ -7,7 +7,7 @@ The tone is approachable, adventurous, and encouraging. This is a family game th
 ## What we are building
 
 - **Perspective and genre:** Top-down 2D action-adventure / RPG, in the spirit of the original *Legend of Zelda*. The player looks down on the world, walks in four directions, explores rooms and outdoor areas, talks to people, and fights monsters.
-- **Playable characters:** **Buddy the Knight** is the initial placeholder playable character. Adam and his son are designing and building additional playable characters across adventurer archetypes, including knights, mages, and other adventurers.
+- **Playable characters:** **Buddy the Knight** is the initial placeholder playable character. Additional playable characters are being built out across adventurer archetypes, including knights, mages, and other adventurers.
 - **Core loop:** A Day / Night cycle with an **XP cap**. School raises how far a student *can* grow. Night adventuring is where they earn real strength.
 
 ## The Day / Night XP-cap loop
