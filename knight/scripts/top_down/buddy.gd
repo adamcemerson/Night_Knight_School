@@ -1,14 +1,21 @@
 extends CharacterBody2D
 
-## Top-down movement and sword swing for Buddy the Knight.
+## Top-down movement and attacks for the active courtyard character.
 ## Diagonal input is normalized so walking speed stays even in every direction.
-## Facing is locked to four cardinal directions for a Zelda-style swing.
+## Facing is locked to four cardinal directions for sword swings and firebolts.
 
-const SPEED := 84.0
 const SWING_DURATION := 0.16
 const SWING_COOLDOWN := 0.28
 const HITBOX_START := 0.03
 const HITBOX_END := 0.12
+const CAST_DURATION := 0.14
+const CAST_COOLDOWN := 0.34
+const FIREBOLT_SPAWN_DISTANCE := 14.0
+const DEFAULT_MOVE_SPEED := 84.0
+
+const FIREBOLT_SCENE := preload("res://scenes/top_down/firebolt.tscn")
+
+@export var character_data: CharacterData
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var sword_pivot: Node2D = $SwordPivot
@@ -16,12 +23,18 @@ const HITBOX_END := 0.12
 @onready var slash_sprite: Sprite2D = $SwordPivot/SlashSprite
 @onready var sword_hitbox: Area2D = $SwordPivot/SwordHitbox
 @onready var swing_sfx: AudioStreamPlayer = $SwingSfx
+@onready var cast_sfx: AudioStreamPlayer = $CastSfx
 
 var facing := Vector2.DOWN
+var move_speed := DEFAULT_MOVE_SPEED
+var attack_type := "sword"
 var is_swinging := false
+var is_casting := false
 var swing_elapsed := 0.0
+var cast_elapsed := 0.0
 var cooldown_remaining := 0.0
 var hit_targets: Dictionary = {}
+var staff_flash_remaining := 0.0
 
 
 func _ready() -> void:
@@ -30,29 +43,60 @@ func _ready() -> void:
 	sword_sprite.visible = false
 	slash_sprite.visible = false
 	sword_hitbox.area_entered.connect(_on_sword_hitbox_area_entered)
+	if character_data:
+		apply_character_data(character_data)
 	_apply_facing()
+
+
+func apply_character_data(data: CharacterData) -> void:
+	if data == null:
+		return
+	character_data = data
+	move_speed = data.get_move_speed()
+	attack_type = data.attack_type
+	if data.sprite_frames:
+		animated_sprite.sprite_frames = data.sprite_frames
+		animated_sprite.play("Idle")
+	_cancel_attacks()
+	_apply_facing()
+
+
+func get_character_data() -> CharacterData:
+	return character_data
+
+
+func get_move_speed() -> float:
+	return move_speed
 
 
 func _physics_process(delta: float) -> void:
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	if is_swinging:
+	if is_swinging or is_casting:
 		velocity = Vector2.ZERO
 	else:
-		velocity = direction * SPEED
+		velocity = direction * move_speed
 	move_and_slide()
 	_update_facing(direction)
 	_update_animation(direction)
 	_update_attack(delta)
+	_update_staff_flash(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("attack"):
-		start_swing()
+		start_attack()
 		get_viewport().set_input_as_handled()
 
 
+func start_attack() -> void:
+	if attack_type == "firebolt":
+		start_cast()
+	else:
+		start_swing()
+
+
 func start_swing() -> void:
-	if is_swinging or cooldown_remaining > 0.0:
+	if is_swinging or is_casting or cooldown_remaining > 0.0:
 		return
 	is_swinging = true
 	swing_elapsed = 0.0
@@ -67,6 +111,19 @@ func start_swing() -> void:
 		swing_sfx.play()
 
 
+func start_cast() -> void:
+	if is_swinging or is_casting or cooldown_remaining > 0.0:
+		return
+	is_casting = true
+	cast_elapsed = 0.0
+	cooldown_remaining = CAST_COOLDOWN
+	staff_flash_remaining = CAST_DURATION
+	animated_sprite.modulate = Color(1.35, 1.15, 0.75, 1.0)
+	_spawn_firebolt()
+	if cast_sfx.stream:
+		cast_sfx.play()
+
+
 func get_facing() -> Vector2:
 	return facing
 
@@ -75,8 +132,12 @@ func is_hitbox_active() -> bool:
 	return sword_hitbox.monitoring
 
 
+func is_casting_firebolt() -> bool:
+	return is_casting
+
+
 func _update_facing(direction: Vector2) -> void:
-	if is_swinging or direction == Vector2.ZERO:
+	if is_swinging or is_casting or direction == Vector2.ZERO:
 		_apply_facing()
 		return
 	if absf(direction.x) > absf(direction.y):
@@ -95,7 +156,7 @@ func _apply_facing() -> void:
 
 
 func _update_animation(direction: Vector2) -> void:
-	if is_swinging or direction == Vector2.ZERO:
+	if is_swinging or is_casting or direction == Vector2.ZERO:
 		animated_sprite.play("Idle")
 	else:
 		animated_sprite.play("Walk")
@@ -104,6 +165,9 @@ func _update_animation(direction: Vector2) -> void:
 func _update_attack(delta: float) -> void:
 	if cooldown_remaining > 0.0:
 		cooldown_remaining = maxf(cooldown_remaining - delta, 0.0)
+	if is_casting:
+		_update_cast(delta)
+		return
 	if not is_swinging:
 		return
 
@@ -122,6 +186,31 @@ func _update_attack(delta: float) -> void:
 		_end_swing()
 
 
+func _update_cast(delta: float) -> void:
+	cast_elapsed += delta
+	if cast_elapsed >= CAST_DURATION:
+		is_casting = false
+		cast_elapsed = 0.0
+
+
+func _update_staff_flash(delta: float) -> void:
+	if staff_flash_remaining <= 0.0:
+		return
+	staff_flash_remaining = maxf(staff_flash_remaining - delta, 0.0)
+	if staff_flash_remaining <= 0.0:
+		animated_sprite.modulate = Color(1, 1, 1, 1)
+
+
+func _spawn_firebolt() -> void:
+	var firebolt := FIREBOLT_SCENE.instantiate()
+	var host := get_parent()
+	if host == null:
+		host = self
+	host.add_child(firebolt)
+	firebolt.global_position = global_position + facing * FIREBOLT_SPAWN_DISTANCE
+	firebolt.launch(facing, self)
+
+
 func _end_swing() -> void:
 	is_swinging = false
 	swing_elapsed = 0.0
@@ -130,6 +219,16 @@ func _end_swing() -> void:
 	slash_sprite.visible = false
 	sword_sprite.rotation = 0.0
 	hit_targets.clear()
+
+
+func _cancel_attacks() -> void:
+	if is_swinging:
+		_end_swing()
+	is_casting = false
+	cast_elapsed = 0.0
+	staff_flash_remaining = 0.0
+	animated_sprite.modulate = Color(1, 1, 1, 1)
+	cooldown_remaining = 0.0
 
 
 func _set_hitbox_active(active: bool) -> void:
