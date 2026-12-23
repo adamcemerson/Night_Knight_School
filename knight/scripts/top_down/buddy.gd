@@ -10,8 +10,9 @@ const HITBOX_START := 0.03
 const HITBOX_END := 0.12
 const CAST_DURATION := 0.14
 const CAST_COOLDOWN := 0.34
-const FIREBOLT_SPAWN_DISTANCE := 14.0
+const FIREBOLT_SPAWN_DISTANCE := 12.0
 const DEFAULT_MOVE_SPEED := 84.0
+const SLASH_FRAME_COUNT := 4
 
 const FIREBOLT_SCENE := preload("res://scenes/top_down/firebolt.tscn")
 
@@ -28,6 +29,7 @@ const FIREBOLT_SCENE := preload("res://scenes/top_down/firebolt.tscn")
 var facing := Vector2.DOWN
 var move_speed := DEFAULT_MOVE_SPEED
 var attack_type := "sword"
+var directional_animations := false
 var is_swinging := false
 var is_casting := false
 var swing_elapsed := 0.0
@@ -42,6 +44,7 @@ func _ready() -> void:
 	sword_hitbox.monitorable = false
 	sword_sprite.visible = false
 	slash_sprite.visible = false
+	slash_sprite.hframes = SLASH_FRAME_COUNT
 	sword_hitbox.area_entered.connect(_on_sword_hitbox_area_entered)
 	if character_data:
 		apply_character_data(character_data)
@@ -54,9 +57,11 @@ func apply_character_data(data: CharacterData) -> void:
 	character_data = data
 	move_speed = data.get_move_speed()
 	attack_type = data.attack_type
+	directional_animations = data.directional_animations
+	animated_sprite.offset = data.sprite_offset
 	if data.sprite_frames:
 		animated_sprite.sprite_frames = data.sprite_frames
-		animated_sprite.play("Idle")
+		_play_locomotion(Vector2.ZERO)
 	_cancel_attacks()
 	_apply_facing()
 
@@ -106,6 +111,7 @@ func start_swing() -> void:
 	slash_sprite.visible = true
 	slash_sprite.frame = 0
 	sword_sprite.rotation = -0.85
+	_play_attack_animation()
 	_set_hitbox_active(false)
 	if swing_sfx.stream:
 		swing_sfx.play()
@@ -148,7 +154,9 @@ func _update_facing(direction: Vector2) -> void:
 
 
 func _apply_facing() -> void:
-	if facing.x > 0.0:
+	if directional_animations:
+		animated_sprite.flip_h = false
+	elif facing.x > 0.0:
 		animated_sprite.flip_h = false
 	elif facing.x < 0.0:
 		animated_sprite.flip_h = true
@@ -156,10 +164,52 @@ func _apply_facing() -> void:
 
 
 func _update_animation(direction: Vector2) -> void:
-	if is_swinging or is_casting or direction == Vector2.ZERO:
-		animated_sprite.play("Idle")
+	if is_swinging:
+		_play_attack_animation()
+		return
+	if is_casting or direction == Vector2.ZERO:
+		_play_locomotion(Vector2.ZERO)
 	else:
-		animated_sprite.play("Walk")
+		_play_locomotion(direction)
+
+
+func _play_locomotion(direction: Vector2) -> void:
+	var moving := direction != Vector2.ZERO
+	var prefix := "Walk" if moving else "Idle"
+	_play_named_animation(prefix)
+
+
+func _play_attack_animation() -> void:
+	if directional_animations and _has_animation("Attack" + _facing_suffix()):
+		animated_sprite.play("Attack" + _facing_suffix())
+	else:
+		_play_locomotion(Vector2.ZERO)
+
+
+func _play_named_animation(prefix: String) -> void:
+	var animation_name := prefix
+	if directional_animations:
+		var directed := prefix + _facing_suffix()
+		if _has_animation(directed):
+			animation_name = directed
+	if _has_animation(animation_name):
+		animated_sprite.play(animation_name)
+	elif _has_animation(prefix):
+		animated_sprite.play(prefix)
+
+
+func _has_animation(animation_name: String) -> bool:
+	return animated_sprite.sprite_frames != null and animated_sprite.sprite_frames.has_animation(animation_name)
+
+
+func _facing_suffix() -> String:
+	if facing == Vector2.UP:
+		return "Up"
+	if facing == Vector2.LEFT:
+		return "Left"
+	if facing == Vector2.RIGHT:
+		return "Right"
+	return "Down"
 
 
 func _update_attack(delta: float) -> void:
@@ -174,7 +224,7 @@ func _update_attack(delta: float) -> void:
 	swing_elapsed += delta
 	var progress := clampf(swing_elapsed / SWING_DURATION, 0.0, 1.0)
 	sword_sprite.rotation = lerpf(-0.85, 0.95, progress)
-	slash_sprite.frame = mini(int(progress * 3.0), 2)
+	slash_sprite.frame = mini(int(progress * float(SLASH_FRAME_COUNT)), SLASH_FRAME_COUNT - 1)
 
 	var hitbox_should_be_active := swing_elapsed >= HITBOX_START and swing_elapsed <= HITBOX_END
 	if hitbox_should_be_active != sword_hitbox.monitoring:

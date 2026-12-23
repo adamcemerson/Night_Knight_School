@@ -1,171 +1,66 @@
 [gd_scene format=3 uid="uid://bq7k2n4topdn1"]
 
-[ext_resource type="Texture2D" uid="uid://konl7w1v43u0" path="res://assets/sprites/knight.png" id="1_knight"]
+[ext_resource type="Texture2D" uid="uid://bdtn1228dt35d" path="res://assets/ninja_adventure/Actor/Character/Knight/SpriteSheet.png" id="1_knight"]
 [ext_resource type="Script" uid="uid://b8fuvplnvjfna" path="res://scripts/top_down/buddy.gd" id="2_buddy"]
-[ext_resource type="Texture2D" uid="uid://c4hqmdhu886br" path="res://assets/sprites/sword.png" id="3_sword"]
-[ext_resource type="Texture2D" uid="uid://bf027ummvria4" path="res://assets/sprites/sword_slash.png" id="4_slash"]
+[ext_resource type="Texture2D" uid="uid://ts424xk1diov" path="res://assets/ninja_adventure/Items/Equipment/Weapon/Sword.png" id="3_sword"]
+[ext_resource type="Texture2D" uid="uid://dvgmhob7uqp24" path="res://assets/ninja_adventure/FX/Attack/Cut/SpriteSheet.png" id="4_slash"]
 [ext_resource type="AudioStream" uid="uid://2re3veu4oifm" path="res://assets/sounds/tap.wav" id="5_swing"]
 [ext_resource type="AudioStream" uid="uid://dpfnvufnyqcio" path="res://assets/sounds/power_up.wav" id="6_cast"]
 [ext_resource type="Resource" uid="uid://gkgvv0oryua6n" path="res://resources/characters/buddy.tres" id="7_data"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_idle0"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle_down"]
 atlas = ExtResource("1_knight")
-region = Rect2(0, 0, 32, 32)
+region = Rect2(0, 0, 16, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_idle1"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk_down_0"]
 atlas = ExtResource("1_knight")
-region = Rect2(32, 0, 32, 32)
+region = Rect2(0, 0, 16, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_idle2"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk_down_1"]
 atlas = ExtResource("1_knight")
-region = Rect2(64, 0, 32, 32)
+region = Rect2(0, 16, 16, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_idle3"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk_down_2"]
 atlas = ExtResource("1_knight")
-region = Rect2(96, 0, 32, 32)
+region = Rect2(0, 32, 16, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_walk0"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk_down_3"]
 atlas = ExtResource("1_knight")
-region = Rect2(0, 64, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_walk1"]
-atlas = ExtResource("1_knight")
-region = Rect2(32, 64, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_walk2"]
-atlas = ExtResource("1_knight")
-region = Rect2(64, 64, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_walk3"]
-atlas = ExtResource("1_knight")
-region = Rect2(96, 64, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_walk4"]
-atlas = ExtResource("1_knight")
-region = Rect2(128, 64, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_walk5"]
-atlas = ExtResource("1_knight")
-region = Rect2(160, 64, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_walk6"]
-atlas = ExtResource("1_knight")
-region = Rect2(192, 64, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_walk7"]
-atlas = ExtResource("1_knight")
-region = Rect2(224, 64, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_walk8"]
-atlas = ExtResource("1_knight")
-region = Rect2(0, 96, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_walk9"]
-atlas = ExtResource("1_knight")
-region = Rect2(32, 96, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_walk10"]
-atlas = ExtResource("1_knight")
-region = Rect2(64, 96, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_walk11"]
-atlas = ExtResource("1_knight")
-region = Rect2(96, 96, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_walk12"]
-atlas = ExtResource("1_knight")
-region = Rect2(128, 96, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_walk13"]
-atlas = ExtResource("1_knight")
-region = Rect2(160, 96, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_walk14"]
-atlas = ExtResource("1_knight")
-region = Rect2(192, 96, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_walk15"]
-atlas = ExtResource("1_knight")
-region = Rect2(224, 96, 32, 32)
+region = Rect2(0, 48, 16, 16)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_buddy"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_idle0")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_idle1")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_idle2")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_idle3")
+"texture": SubResource("AtlasTexture_idle_down")
 }],
 "loop": true,
-"name": &"Idle",
-"speed": 8.0
+"name": &"IdleDown",
+"speed": 1.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_walk0")
+"texture": SubResource("AtlasTexture_walk_down_0")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_walk1")
+"texture": SubResource("AtlasTexture_walk_down_1")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_walk2")
+"texture": SubResource("AtlasTexture_walk_down_2")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_walk3")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_walk4")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_walk5")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_walk6")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_walk7")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_walk8")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_walk9")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_walk10")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_walk11")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_walk12")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_walk13")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_walk14")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_walk15")
+"texture": SubResource("AtlasTexture_walk_down_3")
 }],
 "loop": true,
-"name": &"Walk",
-"speed": 10.0
+"name": &"WalkDown",
+"speed": 8.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
-size = Vector2(10, 8)
+size = Vector2(10, 6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sword"]
-size = Vector2(18, 14)
+size = Vector2(14, 12)
 
 [node name="Buddy" type="CharacterBody2D"]
 motion_mode = 1
@@ -173,27 +68,33 @@ script = ExtResource("2_buddy")
 character_data = ExtResource("7_data")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+offset = Vector2(0, -8)
 sprite_frames = SubResource("SpriteFrames_buddy")
-animation = &"Idle"
-autoplay = "Idle"
+animation = &"IdleDown"
+autoplay = "IdleDown"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 6)
+position = Vector2(0, -3)
 shape = SubResource("RectangleShape2D_feet")
 
 [node name="SwordPivot" type="Node2D" parent="."]
 z_index = 3
+position = Vector2(0, -8)
 
 [node name="SwordSprite" type="Sprite2D" parent="SwordPivot"]
 visible = false
-position = Vector2(16, 0)
+texture_filter = 1
+position = Vector2(10, 0)
+scale = Vector2(0.55, 0.55)
 texture = ExtResource("3_sword")
 
 [node name="SlashSprite" type="Sprite2D" parent="SwordPivot"]
 visible = false
-position = Vector2(20, 0)
+texture_filter = 1
+position = Vector2(12, 0)
 texture = ExtResource("4_slash")
-hframes = 3
+hframes = 4
 
 [node name="SwordHitbox" type="Area2D" parent="SwordPivot"]
 collision_layer = 0
@@ -202,7 +103,7 @@ monitoring = false
 monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SwordPivot/SwordHitbox"]
-position = Vector2(16, 0)
+position = Vector2(12, 0)
 shape = SubResource("RectangleShape2D_sword")
 
 [node name="SwingSfx" type="AudioStreamPlayer" parent="."]

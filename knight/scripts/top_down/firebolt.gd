@@ -6,7 +6,12 @@ extends Area2D
 
 const SPEED := 132.0
 const LIFETIME := 1.15
+const BOLT_FRAME_TIME := 0.06
+const BOLT_FRAME_COUNT := 4
 const PUFF_FRAME_TIME := 0.05
+const PUFF_FRAME_COUNT := 6
+## Fireball art points up-left; rotate so the flame trails behind travel.
+const FIREBALL_ART_ANGLE := -3.0 * PI / 4.0
 
 @onready var bolt_sprite: Sprite2D = $BoltSprite
 @onready var puff_sprite: Sprite2D = $PuffSprite
@@ -17,14 +22,16 @@ var caster: Node = null
 var lifetime_remaining := LIFETIME
 var has_impacted := false
 var puff_elapsed := 0.0
+var bolt_elapsed := 0.0
 
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	area_entered.connect(_on_area_entered)
+	bolt_sprite.hframes = BOLT_FRAME_COUNT
 	puff_sprite.visible = false
-	puff_sprite.hframes = 3
-	rotation = direction.angle()
+	puff_sprite.hframes = PUFF_FRAME_COUNT
+	_apply_bolt_rotation()
 
 
 func launch(launch_direction: Vector2, launch_caster: Node) -> void:
@@ -32,13 +39,16 @@ func launch(launch_direction: Vector2, launch_caster: Node) -> void:
 	if direction == Vector2.ZERO:
 		direction = Vector2.RIGHT
 	caster = launch_caster
-	rotation = direction.angle()
+	_apply_bolt_rotation()
 
 
 func _physics_process(delta: float) -> void:
 	if has_impacted:
 		_update_puff(delta)
 		return
+
+	bolt_elapsed += delta
+	bolt_sprite.frame = int(bolt_elapsed / BOLT_FRAME_TIME) % BOLT_FRAME_COUNT
 
 	var from := global_position
 	var to := from + direction * SPEED * delta
@@ -49,6 +59,11 @@ func _physics_process(delta: float) -> void:
 	lifetime_remaining -= delta
 	if lifetime_remaining <= 0.0:
 		_begin_impact(false)
+
+
+func _apply_bolt_rotation() -> void:
+	bolt_sprite.rotation = direction.angle() - FIREBALL_ART_ANGLE
+	puff_sprite.rotation = 0.0
 
 
 func _collide_along_path(from: Vector2, to: Vector2) -> bool:
@@ -106,6 +121,6 @@ func _begin_impact(play_sound: bool) -> void:
 
 func _update_puff(delta: float) -> void:
 	puff_elapsed += delta
-	puff_sprite.frame = mini(int(puff_elapsed / PUFF_FRAME_TIME), 2)
-	if puff_elapsed >= PUFF_FRAME_TIME * 3.0:
+	puff_sprite.frame = mini(int(puff_elapsed / PUFF_FRAME_TIME), PUFF_FRAME_COUNT - 1)
+	if puff_elapsed >= PUFF_FRAME_TIME * float(PUFF_FRAME_COUNT):
 		queue_free()
