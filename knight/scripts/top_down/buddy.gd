@@ -13,6 +13,10 @@ const CAST_COOLDOWN := 0.34
 const FIREBOLT_SPAWN_DISTANCE := 12.0
 const DEFAULT_MOVE_SPEED := 84.0
 const SLASH_FRAME_COUNT := 4
+const BUMP_KNOCKBACK_SPEED := 96.0
+const BUMP_KNOCKBACK_SECONDS := 0.14
+const INVULN_SECONDS := 0.85
+const BLINK_INTERVAL := 0.08
 
 const FIREBOLT_SCENE := preload("res://scenes/top_down/firebolt.tscn")
 
@@ -25,6 +29,7 @@ const FIREBOLT_SCENE := preload("res://scenes/top_down/firebolt.tscn")
 @onready var sword_hitbox: Area2D = $SwordPivot/SwordHitbox
 @onready var swing_sfx: AudioStreamPlayer = $SwingSfx
 @onready var cast_sfx: AudioStreamPlayer = $CastSfx
+@onready var hurt_sfx: AudioStreamPlayer = $HurtSfx
 
 var facing := Vector2.DOWN
 var move_speed := DEFAULT_MOVE_SPEED
@@ -37,9 +42,14 @@ var cast_elapsed := 0.0
 var cooldown_remaining := 0.0
 var hit_targets: Dictionary = {}
 var staff_flash_remaining := 0.0
+var bump_remaining := 0.0
+var bump_velocity := Vector2.ZERO
+var invuln_remaining := 0.0
+var blink_elapsed := 0.0
 
 
 func _ready() -> void:
+	add_to_group("player")
 	sword_hitbox.monitoring = false
 	sword_hitbox.monitorable = false
 	sword_sprite.visible = false
@@ -76,7 +86,13 @@ func get_move_speed() -> float:
 
 func _physics_process(delta: float) -> void:
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	if is_swinging or is_casting:
+	_update_invulnerability(delta)
+	if bump_remaining > 0.0:
+		bump_remaining = maxf(bump_remaining - delta, 0.0)
+		velocity = bump_velocity
+		if bump_remaining <= 0.0:
+			bump_velocity = Vector2.ZERO
+	elif is_swinging or is_casting:
 		velocity = Vector2.ZERO
 	else:
 		velocity = direction * move_speed
@@ -85,6 +101,36 @@ func _physics_process(delta: float) -> void:
 	_update_animation(direction)
 	_update_attack(delta)
 	_update_staff_flash(delta)
+
+
+func receive_bump(from_position: Vector2) -> void:
+	if invuln_remaining > 0.0:
+		return
+	var away := global_position - from_position
+	if away == Vector2.ZERO:
+		away = -facing
+	bump_velocity = away.normalized() * BUMP_KNOCKBACK_SPEED
+	bump_remaining = BUMP_KNOCKBACK_SECONDS
+	invuln_remaining = INVULN_SECONDS
+	blink_elapsed = 0.0
+	if hurt_sfx and hurt_sfx.stream:
+		hurt_sfx.play()
+
+
+func is_invulnerable() -> bool:
+	return invuln_remaining > 0.0
+
+
+func _update_invulnerability(delta: float) -> void:
+	if invuln_remaining <= 0.0:
+		animated_sprite.modulate.a = 1.0
+		return
+	invuln_remaining = maxf(invuln_remaining - delta, 0.0)
+	blink_elapsed += delta
+	var blink_on := int(blink_elapsed / BLINK_INTERVAL) % 2 == 0
+	animated_sprite.modulate.a = 0.35 if blink_on else 1.0
+	if invuln_remaining <= 0.0:
+		animated_sprite.modulate.a = 1.0
 
 
 func _unhandled_input(event: InputEvent) -> void:

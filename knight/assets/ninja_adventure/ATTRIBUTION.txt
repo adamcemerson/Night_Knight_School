@@ -9,6 +9,9 @@ These files are a curated starter slice used by the Night Knight School
 top-down courtyard prototype. Attribution is not required by CC0, but the
 original authors are credited here.
 
+The nighttime Slime sheet lives at
+res://assets/ninja_adventure/Actor/Monster/Slime/Slime.png.
+
 Baerus Maxus (baerus_maxus.png) is a project sprite, not part of the
 Ninja Adventure pack. The current sheet lives at
 res://assets/sprites/baerus_maxus.png.

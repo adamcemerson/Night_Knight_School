@@ -7,6 +7,7 @@
 [ext_resource type="AudioStream" uid="uid://2re3veu4oifm" path="res://assets/sounds/tap.wav" id="5_swing"]
 [ext_resource type="AudioStream" uid="uid://dpfnvufnyqcio" path="res://assets/sounds/power_up.wav" id="6_cast"]
 [ext_resource type="Resource" uid="uid://gkgvv0oryua6n" path="res://resources/characters/buddy.tres" id="7_data"]
+[ext_resource type="AudioStream" uid="uid://c1kl3bjentcus" path="res://assets/sounds/hurt.wav" id="8_hurt"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_idle_down"]
 atlas = ExtResource("1_knight")
@@ -112,4 +113,8 @@ bus = &"SFX"
 
 [node name="CastSfx" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("6_cast")
+bus = &"SFX"
+
+[node name="HurtSfx" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8_hurt")
 bus = &"SFX"

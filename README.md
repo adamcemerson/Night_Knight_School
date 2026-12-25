@@ -2,12 +2,12 @@
 
 **Night Knight School** is a classic original *Legend of Zelda*-style **top-down 2D action-adventure / RPG**. Students learn at school by day, then venture out at night to put those lessons to work.
 
-The tone is approachable, adventurous, and encouraging. Clone the repository, open the Godot project, and experiment with the current prototype while the top-down game takes shape.
+The tone is approachable, adventurous, and encouraging. Clone the repository, open the Godot project, and try the current courtyard prototype.
 
 ## What the game is
 
 - **Perspective and genre:** Top-down 2D action-adventure / RPG, in the spirit of the original *Legend of Zelda*. The player looks down on the world, walks in four directions, explores rooms and outdoor areas, talks to people, and fights monsters.
-- **Playable characters:** **Buddy the Knight** is the initial placeholder playable character. The roster is expanding across adventurer archetypes, including knights, mages, and other adventurers.
+- **Playable characters:** The courtyard roster currently includes **Buddy** the Knight and **Baerus Maxus** the Grizzly Bear Mage. More adventurers can join through the shared `CharacterData` pipeline.
 - **Core loop:** A Day / Night cycle with an **XP cap**. School raises how far a student *can* grow. Night adventuring is where they earn real strength.
 
 ## The Day / Night XP-cap loop
@@ -34,32 +34,61 @@ Students venture out into the real world to fight and gain **real XP and actual 
 
 School and night practice work together. One opens the door; the other walks through it.
 
+The courtyard already toggles Day and Night. Daytime school lessons that raise the XP cap, potions, and hearts are still ahead. Nighttime slime fights award Combat XP up to the current cap.
+
 ## Current status
 
-The active Godot 4.7 project lives in [`knight/`](knight/). Open `knight/project.godot`.
+The active Godot 4.7 project lives in [`knight/`](knight/). Open `knight/project.godot`. The main scene is the top-down school courtyard at `res://scenes/top_down/courtyard.tscn`.
 
-Right now, `knight/` is still an early **side-scrolling platformer prototype** started from the Brackeys Godot tutorial. It includes a Knight, Buddy the Orc, coins, a slime, a killzone, a score label, and music. The top-down overhead gameplay, school / daytime system, potions, and XP-cap progression are still ahead.
+The playable courtyard currently includes:
 
-The repository also contains [`knights/`](knights/), an older leftover copy from the initial commit. Treat `knight/` as the project to open and change.
+- Four-direction walking with **WASD** or the **Arrow keys**
+- A Day / Night lighting toggle on **T** or **N**
+- Attacks on **Space** or **J**: Buddy swings a sword; Baerus Maxus casts a firebolt
+- Character swap on **C** or **Tab**
+- A training dummy with a visible hit counter
+- Nighttime slimes that hop around the yard, chase nearby heroes, and can be defeated for Combat XP
+- A HUD that shows the current phase, the active hero, Combat XP versus the XP cap, and the courtyard controls
+- Background music through the `Music` autoload
 
-This starter prototype is transitioning toward the top-down Night Knight School described above. For the practical roadmap, folder notes, and next milestones, see [`PROJECT_GUIDE.md`](PROJECT_GUIDE.md).
+Daytime keeps the courtyard peaceful. Switching to Night spawns three slimes away from the player and the schoolhouse doorway. Defeated slimes return after a short delay while Night continues. Switching back to Day removes them.
+
+The repository still contains leftover side-scrolling tutorial scenes in `knight/`, plus [`knights/`](knights/), an older leftover copy from the initial commit. Treat `knight/` as the project to open and change, and use the courtyard as the current playable prototype.
+
+For folder notes, the character pipeline, art credits, and next milestones, see [`PROJECT_GUIDE.md`](PROJECT_GUIDE.md).
 
 ## How to run the current prototype
 
 1. Open Godot 4.7 (the project declares feature compatibility `4.7`).
 2. Import or open `knight/project.godot`.
-3. Press **F5** to run the main scene, `res://scenes/game.tscn`.
+3. Press **F5** to run the main scene, `res://scenes/top_down/courtyard.tscn`.
 
-The current prototype is a side-scrolling starter: move with the arrow keys and jump with Space. That movement is temporary scaffolding from the tutorial. The long-term game uses top-down controls.
+| Action | Keys |
+| --- | --- |
+| Move | **WASD** or **Arrow keys** |
+| Toggle Day / Night | **T** or **N** |
+| Attack | **Space** or **J** |
+| Swap character | **C** or **Tab** |
+
+Press **T** or **N** to enter Night, then fight the slimes with sword slashes or firebolts. Each slime takes three hits. A slime bump knocks the hero back and grants a short invulnerability blink.
+
+## Playable roster
+
+| Character | Class | Attack | Notes |
+| --- | --- | --- | --- |
+| **Buddy** | Knight | Sword slash | Starts as the active hero. Uses the Ninja Adventure Knight sheet with four-direction Idle / Walk frames and a directional sword swing. |
+| **Baerus Maxus** | Grizzly Bear Mage | Firebolt | Custom pixel-art sheet with a green hood and oak-branch staff. Walks more slowly and casts a firebolt in the facing direction. |
+
+New heroes are added as `CharacterData` resources under `knight/resources/characters/`. Each resource stores the display name, class, attack type, 1–10 stats, and sprite frames.
 
 ## Repository map
 
 | Path | Role |
 | --- | --- |
 | [`README.md`](README.md) | Overview of the Night Knight School vision and current status |
-| [`PROJECT_GUIDE.md`](PROJECT_GUIDE.md) | Developer guide: current prototype status, planned systems, and next milestones |
+| [`PROJECT_GUIDE.md`](PROJECT_GUIDE.md) | Developer guide: courtyard prototype, character pipeline, leftovers, and next milestones |
 | [`knight/`](knight/) | Active Godot project |
 | [`knights/`](knights/) | Older leftover Godot project from the initial commit |
 | [`LICENSE`](LICENSE) | MIT license for this repository |
 
-Asset credits for the current tutorial pack live in [`knight/assets/LICENSE & CREDITS.txt`](knight/assets/LICENSE%20&%20CREDITS.txt).
+Courtyard tiles, Buddy, slime, sword, slash, and firebolt art come from the CC0 Ninja Adventure pack by Pixel-boy and AAA. Credits live in [`knight/assets/ninja_adventure/ATTRIBUTION.txt`](knight/assets/ninja_adventure/ATTRIBUTION.txt). Music, sound effects, and fonts come from the Brackeys tutorial pack; see [`knight/assets/LICENSE & CREDITS.txt`](knight/assets/LICENSE%20&%20CREDITS.txt). Baerus Maxus and the training dummy are project-specific prototype art.
