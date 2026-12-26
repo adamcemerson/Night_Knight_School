@@ -33,7 +33,7 @@ Open **`knight/project.godot`** and make changes in **`knight/`**.
 
 What the courtyard currently includes:
 
-- A walled 16 × 16 tile yard built from `world_tileset.png`, with palm trees, pillars, benches, and crates
+- A 16 × 16 Ninja Adventure yard with grass, dirt paths, trees, flowers, a south fence, and the orange-roof schoolhouse
 - One shared player body that can become Buddy or Baerus Maxus
 - Four-direction walking, with diagonal input normalized so speed stays even
 - Facing locked to up, down, left, and right for attacks
@@ -41,18 +41,19 @@ What the courtyard currently includes:
 - Baerus Maxus's firebolt, which travels in the facing direction and bursts on impact
 - A training dummy that flashes, shakes, plays a hit sound, and keeps a running hit counter
 - A Day / Night lighting tween on **T** or **N**, plus a HUD phase label
+- Nighttime slimes that wander, chase, take sword or firebolt hits, and award Combat XP
 - Character swap on **C** or **Tab**
 - Background music through the `Music` autoload
 
+Day keeps the courtyard free of slimes. Night spawns three slimes at clear yard spots away from the player and the schoolhouse doorway. Defeated slimes respawn after a short delay while Night continues. Each slime defeat grants 5 Combat XP until the current cap of 15. When the cap is reached, the HUD and floating text tell the player to study by day.
+
 Still ahead:
 
-- School lessons and daytime activities
-- Potions
-- XP awards and the XP cap
-- Night-world enemies beyond the training dummy
+- School lessons and daytime activities that raise the XP cap
+- Hearts, potions, and a fuller health loop
 - Additional maps, rooms, and conversations
 
-Day / Night in the courtyard is a lighting and HUD change. The XP-cap loop described above is the design target for later work.
+The XP-cap loop is playable in a first form: night combat fills Combat XP up to the starting cap. Daytime lessons that raise that cap are still ahead.
 
 ### Playable controls
 
@@ -74,7 +75,7 @@ Older `P1 ...` and `P2 ...` actions remain in `knight/project.godot` for the lef
 
 | Character | Resource | Class | Attack | Speed | Notes |
 | --- | --- | --- | --- | --- | --- |
-| **Buddy** | `knight/resources/characters/buddy.tres` | Knight | `sword` | 6 | Default hero. Idle / Walk frames come from `knight/assets/sprites/knight.png`. The sheet is a side-view tutorial Knight; left and right facing use horizontal flip. |
+| **Buddy** | `knight/resources/characters/buddy.tres` | Knight | `sword` | 6 | Default hero. Idle / Walk / Attack frames come from the Ninja Adventure Knight sheet at `knight/assets/ninja_adventure/Actor/Character/Knight/SpriteSheet.png`. |
 | **Baerus Maxus** | `knight/resources/characters/baerus_maxus.tres` | Grizzly Bear Mage | `firebolt` | 3 | Custom 128 × 64 sheet at `knight/assets/sprites/baerus_maxus.png`, sliced as 32 × 32 frames: four Idle frames on the top row and four Walk frames on the bottom row. The sprite shows a green hood and a fallen oak-branch staff. |
 
 Both characters share `knight/scenes/top_down/buddy.tscn` and `knight/scripts/top_down/buddy.gd`. Swapping applies the selected `CharacterData` in place: sprite frames, movement speed, and attack type.
@@ -106,24 +107,24 @@ New playable heroes are added as Godot resources:
 
 ### Art and audio currently in use
 
-The courtyard mixes tutorial-pack art with project-specific prototype sprites. Tiles are 16 × 16. Character frames are 32 × 32.
+The courtyard uses the CC0 Ninja Adventure pack for tiles, Buddy, slimes, and combat effects, plus project-specific prototype sprites. Tiles and slime frames are 16 × 16.
 
 | Asset | Path | Role in the courtyard |
 | --- | --- | --- |
-| World tileset | `knight/assets/sprites/world_tileset.png` | Ground, walls, path tiles, pillars, benches, and crates |
-| Palm tree | `knight/assets/sprites/palm_tree.png` | Courtyard trees |
-| Knight sheet | `knight/assets/sprites/knight.png` | Buddy Idle / Walk frames |
+| Ninja Adventure tilesets | `knight/assets/ninja_adventure/Backgrounds/Tilesets/` | Grass, paths, schoolhouse, trees, fence, and yard props |
+| Knight sheet | `knight/assets/ninja_adventure/Actor/Character/Knight/SpriteSheet.png` | Buddy four-direction Idle / Walk / Attack frames |
+| Slime sheet | `knight/assets/ninja_adventure/Actor/Monster/Slime/Slime.png` | Nighttime slime bounce frames: Down, Up, Left, Right |
 | Baerus Maxus sheet | `knight/assets/sprites/baerus_maxus.png` | Baerus Maxus Idle / Walk frames |
-| Sword | `knight/assets/sprites/sword.png` | Buddy swing sprite |
-| Sword slash | `knight/assets/sprites/sword_slash.png` | Three-frame slash effect |
+| Sword | `knight/assets/ninja_adventure/Items/Equipment/Weapon/Sword.png` | Buddy swing sprite |
+| Sword slash | `knight/assets/ninja_adventure/FX/Attack/Cut/SpriteSheet.png` | Slash effect |
 | Training dummy | `knight/assets/sprites/training_dummy.png` | Practice target |
-| Firebolt | `knight/assets/sprites/firebolt.png` | Baerus Maxus projectile |
-| Firebolt puff | `knight/assets/sprites/firebolt_puff.png` | Three-frame impact burst |
+| Firebolt | `knight/assets/ninja_adventure/FX/Projectile/Fireball.png` | Baerus Maxus projectile |
+| Firebolt puff | `knight/assets/ninja_adventure/FX/Elemental/Flam/puff_sheet.png` | Impact burst |
 | Pixel Operator fonts | `knight/assets/fonts/` | HUD and dummy labels |
 | Music | `knight/assets/music/time_for_adventure.mp3` | Courtyard background music |
-| Sound effects | `knight/assets/sounds/` | Swing, cast, hit, and firebolt impact |
+| Sound effects | `knight/assets/sounds/` | Swing, cast, hit, bump, and firebolt impact |
 
-Tutorial-pack credits live in [`knight/assets/LICENSE & CREDITS.txt`](knight/assets/LICENSE%20&%20CREDITS.txt). That pack is CC0 and includes sprites by analogStudios_ and RottingPixels, sounds and music from Brackeys, and Pixel Operator fonts by Jayvee Enaguas.
+Ninja Adventure credits live in [`knight/assets/ninja_adventure/ATTRIBUTION.txt`](knight/assets/ninja_adventure/ATTRIBUTION.txt). Tutorial-pack music, sounds, and fonts remain credited in [`knight/assets/LICENSE & CREDITS.txt`](knight/assets/LICENSE%20&%20CREDITS.txt).
 
 ### Opening and running
 
@@ -136,9 +137,11 @@ Tutorial-pack credits live in [`knight/assets/LICENSE & CREDITS.txt`](knight/ass
 | File | Responsibility in the current prototype |
 | --- | --- |
 | `knight/scenes/top_down/courtyard.tscn` | Main courtyard: tiles, props, dummy, player, camera, lighting, and HUD |
-| `knight/scripts/top_down/courtyard.gd` | Day / Night toggle, roster swap, and HUD text |
+| `knight/scripts/top_down/courtyard.gd` | Day / Night toggle, slime spawn and despawn, Combat XP, roster swap, and HUD text |
 | `knight/scenes/top_down/buddy.tscn` | Shared player body, collision, sword pivot, and attack audio |
-| `knight/scripts/top_down/buddy.gd` | Top-down movement, facing, sword swing, and firebolt cast |
+| `knight/scripts/top_down/buddy.gd` | Top-down movement, facing, sword swing, firebolt cast, bump knockback, and invulnerability blink |
+| `knight/scenes/top_down/slime.tscn` | Reusable slime body, bounce frames, hurtbox, and hit sound |
+| `knight/scripts/top_down/slime.gd` | Four-direction bounce animation, wander / chase hops, hit flash, knockback, and defeat pop |
 | `knight/scripts/top_down/character_data.gd` | Shared playable-character resource |
 | `knight/resources/characters/buddy.tres` | Buddy the Knight definition |
 | `knight/resources/characters/baerus_maxus.tres` | Baerus Maxus definition |
@@ -152,7 +155,7 @@ Tutorial-pack credits live in [`knight/assets/LICENSE & CREDITS.txt`](knight/ass
 
 ### Current prototype loop
 
-The playable loop today is: enter the courtyard, walk around the props, swap between Buddy and Baerus Maxus, attack the training dummy, and toggle Day / Night lighting. The dummy hit counter resets when the scene reloads. Save data, school lessons, potions, and XP-cap progression are still ahead.
+The playable loop today is: enter the courtyard, walk around the yard, swap between Buddy and Baerus Maxus, attack the training dummy, toggle Night to fight slimes for Combat XP, and return to Day to clear the yard. The dummy hit counter and Combat XP reset when the scene reloads. Save data, school lessons that raise the cap, potions, and hearts are still ahead.
 
 ### Folder structure
 
@@ -170,7 +173,8 @@ Night_Knight_School/
 │   │   │   ├── courtyard.tscn
 │   │   │   ├── buddy.tscn
 │   │   │   ├── training_dummy.tscn
-│   │   │   └── firebolt.tscn
+│   │   │   ├── firebolt.tscn
+│   │   │   └── slime.tscn
 │   │   ├── game.tscn                # Leftover side-scrolling level
 │   │   ├── player.tscn
 │   │   ├── player2.tscn
@@ -185,7 +189,8 @@ Night_Knight_School/
 │   │   │   ├── buddy.gd
 │   │   │   ├── character_data.gd
 │   │   │   ├── training_dummy.gd
-│   │   │   └── firebolt.gd
+│   │   │   ├── firebolt.gd
+│   │   │   └── slime.gd
 │   │   ├── player.gd                # Leftover side-scroller movement
 │   │   ├── coin.gd
 │   │   ├── game_manager.gd
@@ -195,6 +200,7 @@ Night_Knight_School/
 │   │       ├── buddy.tres
 │   │       └── baerus_maxus.tres
 │   └── assets/
+│       ├── ninja_adventure/
 │       ├── sprites/
 │       ├── sounds/
 │       ├── music/
@@ -217,7 +223,7 @@ These files remain in the repository and are separate from the courtyard prototy
 Confirm these in the editor before larger changes.
 
 - **Project naming:** `config/name` is `Knights`; the game is Night Knight School.
-- **Buddy art:** the current Knight sheet is the side-view tutorial sprite. Facing still locks to four directions for the sword swing.
+- **Buddy art:** Buddy uses the 16 × 16 Ninja Adventure Knight sheet with four-direction animations.
 - **Shared player scene:** the courtyard player node is still named `Buddy` even after swapping to Baerus Maxus.
 - **HUD key hints:** the on-screen help lists **T** and **C**. **N** and **Tab** are also bound.
 - **Exports mixed with source:** web and macOS export files sit in `knight/` beside the source. Those builds predate the courtyard work and can lag behind the current main scene.
@@ -243,7 +249,7 @@ Night Knight School is viewed from above, like the original *Legend of Zelda*:
 - Simple, readable combat and interaction
 - Clear feedback for health, XP, XP cap, and items such as potions
 
-The courtyard already covers the first playable overhead room: walking, collision, a following camera, two heroes, a practice target, and Day / Night lighting. Later work can add more rooms, a follow camera for larger maps, enemies, and the school / night flow.
+The courtyard already covers the first playable overhead room: walking, collision, a following camera, two heroes, a practice target, Day / Night lighting, and nighttime slimes. Later work can add more rooms, a follow camera for larger maps, hearts, and school lessons that raise the XP cap.
 
 | Piece | Status | Role |
 | --- | --- | --- |
@@ -251,10 +257,10 @@ The courtyard already covers the first playable overhead room: walking, collisio
 | Character roster | Implemented | Buddy and Baerus Maxus, swapped in place from `CharacterData` resources |
 | Courtyard room | Implemented | Overhead starter yard with walls, props, and a training dummy |
 | Camera | Implemented | Fixed courtyard camera that frames the 320 × 192 room |
-| HUD | Partial | Phase, active hero, and controls. Health, XP, XP cap, and items are still ahead |
-| Enemies | Planned | Simple night-world monsters that can be fought for XP |
+| HUD | Partial | Phase, active hero, Combat XP, XP cap, and controls. Hearts and items are still ahead |
+| Enemies | Partial | Nighttime slimes wander, chase, and grant Combat XP when defeated |
 | Day scene / flow | Planned | School lessons and potion practice that raise the XP cap |
-| Night scene / flow | Planned | Real-world adventuring where combat grants XP up to the cap |
+| Night scene / flow | Partial | Night courtyard combat grants XP up to the current cap |
 | Game state | Planned | Remembers XP, XP cap, learned skills, and potions across day and night |
 
 ### Day / Night XP-cap loop
@@ -282,8 +288,8 @@ The courtyard Day / Night toggle is the first visible piece of that cycle. Start
 Work in small, playable steps. Each milestone should be easy to run with F5 and easy to explain.
 
 1. **Courtyard starter room.** Done. The overhead yard, walking, collision, camera, HUD, Day / Night lighting, roster swap, attacks, and training dummy are playable.
-2. **One night encounter.** Add one simple enemy that uses the same `receive_hit()` path as the training dummy, plus a clear win / retry after a fight.
-3. **XP with a visible cap.** Award XP for the fight. Show current XP and the XP cap on the HUD. Stop XP gain when the cap is reached.
+2. **One night encounter.** Done. Nighttime slimes use the same `receive_hit()` path as the training dummy. Day clears the yard, and defeated slimes respawn while Night continues.
+3. **XP with a visible cap.** Done in a first form. Slime defeats award Combat XP, the HUD shows current XP and the cap, and XP stops at the cap until a daytime lesson raises it.
 4. **One school lesson.** Add a short day activity that raises the XP cap in that area, then return to night adventuring so the new cap can be used.
 5. **One potion.** Teach and use a single potion: a healing potion after a fight, or a fire potion during a fight.
 6. **Day then night, then day again.** Connect one school visit and one night outing so the XP-cap synergy is playable from start to finish.
@@ -301,4 +307,4 @@ After that first slice, expand maps, add more lessons and potions, and bring in 
 
 ## Credits
 
-Tutorial-pack art, sound, music, and fonts come from the Brackeys pack. See [`knight/assets/LICENSE & CREDITS.txt`](knight/assets/LICENSE%20&%20CREDITS.txt). Baerus Maxus, the training dummy, sword, slash, and firebolt sprites are project prototype art. Repository source is under the MIT [`LICENSE`](LICENSE).
+Courtyard tiles, Buddy, slime, sword, slash, and firebolt art come from the CC0 Ninja Adventure pack by Pixel-boy and AAA. See [`knight/assets/ninja_adventure/ATTRIBUTION.txt`](knight/assets/ninja_adventure/ATTRIBUTION.txt). Music, sound effects, and fonts come from the Brackeys pack; see [`knight/assets/LICENSE & CREDITS.txt`](knight/assets/LICENSE%20&%20CREDITS.txt). Baerus Maxus and the training dummy are project prototype art. Repository source is under the MIT [`LICENSE`](LICENSE).

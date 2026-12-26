@@ -34,7 +34,7 @@ Students venture out into the real world to fight and gain **real XP and actual 
 
 School and night practice work together. One opens the door; the other walks through it.
 
-The current prototype already toggles Day and Night lighting in the school courtyard. School lessons, potions, XP awards, and the XP cap itself are still ahead.
+The courtyard already toggles Day and Night. Daytime school lessons that raise the XP cap, potions, and hearts are still ahead. Nighttime slime fights award Combat XP up to the current cap.
 
 ## Current status
 
@@ -47,8 +47,11 @@ The playable courtyard currently includes:
 - Attacks on **Space** or **J**: Buddy swings a sword; Baerus Maxus casts a firebolt
 - Character swap on **C** or **Tab**
 - A training dummy with a visible hit counter
-- A HUD that shows the current phase, the active hero, and the courtyard controls
+- Nighttime slimes that hop around the yard, chase nearby heroes, and can be defeated for Combat XP
+- A HUD that shows the current phase, the active hero, Combat XP versus the XP cap, and the courtyard controls
 - Background music through the `Music` autoload
+
+Daytime keeps the courtyard peaceful. Switching to Night spawns three slimes away from the player and the schoolhouse doorway. Defeated slimes return after a short delay while Night continues. Switching back to Day removes them.
 
 The repository still contains leftover side-scrolling tutorial scenes in `knight/`, plus [`knights/`](knights/), an older leftover copy from the initial commit. Treat `knight/` as the project to open and change, and use the courtyard as the current playable prototype.
 
@@ -67,14 +70,16 @@ For folder notes, the character pipeline, art credits, and next milestones, see 
 | Attack | **Space** or **J** |
 | Swap character | **C** or **Tab** |
 
+Press **T** or **N** to enter Night, then fight the slimes with sword slashes or firebolts. Each slime takes three hits. A slime bump knocks the hero back and grants a short invulnerability blink.
+
 ## Playable roster
 
 | Character | Class | Attack | Notes |
 | --- | --- | --- | --- |
-| **Buddy** | Knight | Sword slash | Starts as the active hero. Uses the tutorial Knight sheet with Idle / Walk frames and a directional sword swing. |
+| **Buddy** | Knight | Sword slash | Starts as the active hero. Uses the Ninja Adventure Knight sheet with four-direction Idle / Walk frames and a directional sword swing. |
 | **Baerus Maxus** | Grizzly Bear Mage | Firebolt | Custom pixel-art sheet with a green hood and oak-branch staff. Walks more slowly and casts a firebolt in the facing direction. |
 
-New heroes are added as `CharacterData` resources under `knight/resources/characters/`. Each resource stores the display name, class, attack type, 1–10 stats, and Idle / Walk sprite frames.
+New heroes are added as `CharacterData` resources under `knight/resources/characters/`. Each resource stores the display name, class, attack type, 1–10 stats, and sprite frames.
 
 ## Repository map
 
@@ -86,4 +91,4 @@ New heroes are added as `CharacterData` resources under `knight/resources/charac
 | [`knights/`](knights/) | Older leftover Godot project from the initial commit |
 | [`LICENSE`](LICENSE) | MIT license for this repository |
 
-Courtyard tiles, the Knight sheet, music, sound effects, and fonts come from the Brackeys tutorial pack. Credits live in [`knight/assets/LICENSE & CREDITS.txt`](knight/assets/LICENSE%20&%20CREDITS.txt). Baerus Maxus, the training dummy, sword, slash, and firebolt sprites are project-specific prototype art in `knight/assets/sprites/`.
+Courtyard tiles, Buddy, slime, sword, slash, and firebolt art come from the CC0 Ninja Adventure pack by Pixel-boy and AAA. Credits live in [`knight/assets/ninja_adventure/ATTRIBUTION.txt`](knight/assets/ninja_adventure/ATTRIBUTION.txt). Music, sound effects, and fonts come from the Brackeys tutorial pack; see [`knight/assets/LICENSE & CREDITS.txt`](knight/assets/LICENSE%20&%20CREDITS.txt). Baerus Maxus and the training dummy are project-specific prototype art.
