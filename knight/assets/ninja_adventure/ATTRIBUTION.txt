@@ -1,0 +1,14 @@
+Ninja Adventure - Asset Pack
+Created by Pixel-boy and AAA
+https://pixel-boy.itch.io/ninja-adventure-asset-pack
+
+License: Creative Commons Zero (CC0 1.0 Universal)
+See LICENSE.txt in this folder.
+
+These files are a curated starter slice used by the Night Knight School
+top-down courtyard prototype. Attribution is not required by CC0, but the
+original authors are credited here.
+
+Baerus Maxus (baerus_maxus.png) is a project sprite, not part of the
+Ninja Adventure pack. The current sheet lives at
+res://assets/sprites/baerus_maxus.png.

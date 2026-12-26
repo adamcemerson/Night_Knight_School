@@ -20,6 +20,10 @@ const MOVE_SPEED_PER_POINT := 14.0
 @export_range(1, 10) var night_vision: int = 5
 
 @export var sprite_frames: SpriteFrames
+## Pixel offset applied to AnimatedSprite2D so planted feet share a common origin.
+@export var sprite_offset: Vector2 = Vector2.ZERO
+## When true, Idle/Walk/Attack clips are named with Down/Up/Left/Right suffixes.
+@export var directional_animations: bool = false
 
 
 func get_move_speed() -> float:

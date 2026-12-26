@@ -24,3 +24,8 @@ SOUNDS by Brackeys, Asbjørn Thirslund
 MUSIC by Brackeys, Sofia Thirslund
 
 FONTS by Jayvee Enaguas - HarvettFox96 - (https://www.dafont.com/pixel-operator.font?l[]=10&l[]=1)
+
+NINJA ADVENTURE courtyard tiles, Knight, weapons, VFX, and UI:
+Pixel-boy and AAA — Ninja Adventure Asset Pack
+https://pixel-boy.itch.io/ninja-adventure-asset-pack
+CC0 1.0 Universal. See knight/assets/ninja_adventure/LICENSE.txt.
