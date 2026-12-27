@@ -14,6 +14,7 @@ const STARTING_XP_CAP := 15
 
 const BUDDY_DATA := preload("res://resources/characters/buddy.tres")
 const BAERUS_DATA := preload("res://resources/characters/baerus_maxus.tres")
+const DRACIZARD_DATA := preload("res://resources/characters/dracizard.tres")
 const SLIME_SCENE := preload("res://scenes/top_down/slime.tscn")
 
 ## Clear yard spots away from the player start and the schoolhouse doorway.
@@ -43,7 +44,7 @@ var respawn_timers: Array[float] = []
 
 func _ready() -> void:
 	canvas_modulate.color = DAY_COLOR
-	roster = [BUDDY_DATA, BAERUS_DATA]
+	roster = [BUDDY_DATA, BAERUS_DATA, DRACIZARD_DATA]
 	respawn_timers.resize(SLIME_SPAWNS.size())
 	respawn_timers.fill(-1.0)
 	_apply_active_character()

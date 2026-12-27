@@ -8,6 +8,7 @@ extends Resource
 const MOVE_SPEED_PER_POINT := 14.0
 
 @export var character_name: String = ""
+@export var nickname: String = ""
 @export var character_class: String = ""
 @export var attack_type: String = "sword"
 

@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://b8fuvplnvjfna" path="res://scripts/top_down/buddy.gd" id="2_buddy"]
 [ext_resource type="Texture2D" uid="uid://ts424xk1diov" path="res://assets/ninja_adventure/Items/Equipment/Weapon/Sword.png" id="3_sword"]
 [ext_resource type="Texture2D" uid="uid://dvgmhob7uqp24" path="res://assets/ninja_adventure/FX/Attack/Cut/SpriteSheet.png" id="4_slash"]
+[ext_resource type="Texture2D" uid="uid://cl3xsxp076ysr" path="res://assets/ninja_adventure/FX/Elemental/Flam/puff_sheet.png" id="9_flame"]
 [ext_resource type="AudioStream" uid="uid://2re3veu4oifm" path="res://assets/sounds/tap.wav" id="5_swing"]
 [ext_resource type="AudioStream" uid="uid://dpfnvufnyqcio" path="res://assets/sounds/power_up.wav" id="6_cast"]
 [ext_resource type="Resource" uid="uid://gkgvv0oryua6n" path="res://resources/characters/buddy.tres" id="7_data"]
@@ -96,6 +97,13 @@ texture_filter = 1
 position = Vector2(12, 0)
 texture = ExtResource("4_slash")
 hframes = 4
+
+[node name="FlameSprite" type="Sprite2D" parent="SwordPivot"]
+visible = false
+texture_filter = 1
+position = Vector2(14, 0)
+texture = ExtResource("9_flame")
+hframes = 6
 
 [node name="SwordHitbox" type="Area2D" parent="SwordPivot"]
 collision_layer = 0
