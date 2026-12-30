@@ -19,10 +19,10 @@ const SLIME_SCENE := preload("res://scenes/top_down/slime.tscn")
 
 ## Clear Quad spots away from the player start and building doorways.
 const SLIME_SPAWNS: Array[Vector2] = [
-	Vector2(216, 136),
-	Vector2(424, 152),
+	Vector2(296, 216),
+	Vector2(392, 184),
 	Vector2(280, 312),
-	Vector2(488, 280),
+	Vector2(456, 344),
 ]
 
 @onready var canvas_modulate: CanvasModulate = $CanvasModulate

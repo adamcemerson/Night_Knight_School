@@ -21,40 +21,61 @@ const SRC_RELIEF := 7
 const SRC_RELIEF_DETAIL := 8
 const SRC_TEMPLE := 9
 
-const TEMPLE_ROOF_FILL := Vector2i(15, 1)
-const TEMPLE_ROOF_N := Vector2i(1, 6)
-const TEMPLE_ROOF_S := Vector2i(1, 8)
-const TEMPLE_ROOF_W := Vector2i(0, 7)
-const TEMPLE_ROOF_E := Vector2i(2, 7)
-const TEMPLE_ROOF_NW := Vector2i(0, 6)
-const TEMPLE_ROOF_NE := Vector2i(2, 6)
-const TEMPLE_ROOF_SW := Vector2i(0, 8)
-const TEMPLE_ROOF_SE := Vector2i(2, 8)
-const TEMPLE_WALL := Vector2i(5, 7)
-const TEMPLE_WALL_TOP := Vector2i(5, 6)
-const TEMPLE_WALL_BASE := Vector2i(5, 8)
-const TEMPLE_WINDOW := Vector2i(9, 9)
-const TEMPLE_DOOR := Vector2i(5, 10)
-const TEMPLE_DOOR_KITCHEN := Vector2i(6, 10)
-const TEMPLE_DOOR_ORNATE := Vector2i(7, 10)
-const TEMPLE_ARCH_L := Vector2i(8, 10)
-const TEMPLE_ARCH_M := Vector2i(9, 10)
-const TEMPLE_ARCH_R := Vector2i(10, 10)
-const TEMPLE_ARCH_BL := Vector2i(8, 11)
-const TEMPLE_ARCH_BM := Vector2i(9, 11)
-const TEMPLE_ARCH_BR := Vector2i(10, 11)
 const TEMPLE_COLUMN_TOP := Vector2i(0, 0)
 const TEMPLE_COLUMN_MID := Vector2i(0, 1)
 const TEMPLE_COLUMN_BASE := Vector2i(0, 2)
-const TEMPLE_CRACK_ROOF_L := Vector2i(18, 6)
-const TEMPLE_CRACK_ROOF_R := Vector2i(19, 6)
-const TEMPLE_CRACK_ROOF_BL := Vector2i(18, 7)
-const TEMPLE_CRACK_WALL := Vector2i(15, 5)
 const TEMPLE_RUBBLE := Vector2i(12, 11)
 const TEMPLE_FLAG_A := Vector2i(5, 1)
 const TEMPLE_FLAG_B := Vector2i(6, 1)
 const TEMPLE_FLAG_C := Vector2i(7, 1)
 const TEMPLE_FLAG_D := Vector2i(6, 2)
+
+const BUILDING_DIR := "res://assets/sprites/quad_buildings/"
+## Building sprites drawn by tools/generate_quad_buildings.py, placed in map pixels.
+## "origin" is the sprite's top-left corner, "base" is the ground line used for
+## depth sorting, and "solid" lists the blocked areas. Each solid area starts below
+## the roofline so heroes can step partly behind a building without vanishing.
+const BUILDINGS: Array[Dictionary] = [
+	{
+		"name": "Dormitory",
+		"texture": "dormitory",
+		"origin": Vector2(107, 35),
+		"base": 224.0,
+		"solid": [Rect2(112, 56, 104, 168)],
+	},
+	{
+		"name": "DormitoryWing",
+		"texture": "dormitory_wing",
+		"origin": Vector2(211, 82),
+		"base": 160.0,
+		"solid": [Rect2(212, 104, 48, 56)],
+	},
+	{
+		"name": "MainHall",
+		"texture": "main_hall",
+		"origin": Vector2(452, 28),
+		"base": 278.0,
+		"solid": [
+			Rect2(456, 64, 128, 86), Rect2(464, 150, 112, 122),
+			Rect2(466, 262, 108, 16), Rect2(576, 192, 122, 80), Rect2(663, 262, 35, 15),
+		],
+	},
+	{
+		"name": "MainHallPorch",
+		"texture": "main_hall_porch",
+		"origin": Vector2(421, 133),
+		"base": 208.0,
+		"solid": [Rect2(426, 156, 40, 52)],
+	},
+	{
+		"name": "AdministrativeHall",
+		"texture": "admin_hall",
+		"origin": Vector2(279, 351),
+		"base": 451.0,
+		"solid": [Rect2(290, 372, 64, 76), Rect2(280, 396, 25, 54)],
+	},
+]
+
 const PLAZA_X := 27
 const PLAZA_Y := 17
 const PLAZA_W := 11
@@ -99,12 +120,12 @@ static func build(host: Node2D) -> TileSet:
 	_paint_ground(ground, path_cells)
 	_paint_canal(ground, props)
 	_paint_bridge(ground, props)
-	_paint_buildings(props)
 	_paint_training_yard(props)
 	_paint_trees_and_flowers(props, decor)
 	_paint_details(props, decor)
 	_stamp_used_tiles(tileset)
 	_rebuild_layers(ground, decor, props, tileset)
+	_add_buildings(host)
 	_add_world_labels(host)
 	_add_lanterns(host)
 	return tileset
@@ -239,17 +260,16 @@ static func _path_cells() -> Dictionary:
 	_fill_rect(cells, 5, 13, 24, 3)
 	# North-south Quad spine.
 	_fill_rect(cells, 20, 6, 3, 20)
-	# Path to the Dormitory south door.
-	_fill_rect(cells, 9, 14, 12, 2)
-	# Approaches that meet the Main Hall stone square.
+	# Path to the Dormitory east wing door.
+	_fill_rect(cells, 13, 10, 8, 2)
+	# Approach that meets the Main Hall stone square.
 	_fill_rect(cells, 23, 17, 5, 3)
-	_fill_rect(cells, 23, 21, 5, 2)
 	# Path to the Administrative Hall.
 	_fill_rect(cells, 18, 21, 5, 8)
 	# Path into the training yard gate.
 	_fill_rect(cells, 23, 23, 16, 2)
 	_fill_rect(cells, 36, 22, 3, 4)
-	_fill_rect(cells, 42, 20, 3, 4)
+	_fill_rect(cells, 41, 17, 3, 7)
 	return cells
 
 
@@ -337,138 +357,39 @@ static func _plaza_atlas(x: int, y: int) -> Vector2i:
 	return flags[(x + y * 3) % flags.size()]
 
 
-static func _paint_buildings(props: TileMapLayer) -> void:
-	# Long stone Dormitory and Kitchens along the east bank of the canal.
-	_stamp_dormitory(props)
-	# One continuous L-shaped stone Main Hall.
-	_stamp_main_hall(props)
-	# Compact weathered stone Administrative Hall with an open missing-door entrance.
-	_stamp_admin_hall(props, 18, 23)
-
-
-static func _stamp_dormitory(props: TileMapLayer) -> void:
-	var cells := {}
-	_fill_rect(cells, 7, 2, 8, 12)
-	_paint_stone_mass(props, cells, 4)
-	# East facade faces the Quad, with spaced windows and a side door.
-	for y in range(6, 13):
-		for x in range(12, 15):
-			_paint_wall_cell(props, x, y, y == 6, y == 12)
-	for y in [6, 8, 10]:
-		_paint_cell(props, 13, y, SRC_TEMPLE, TEMPLE_WINDOW, true)
-	_paint_cell(props, 14, 9, SRC_TEMPLE, TEMPLE_DOOR, true)
-	# South facade: dormitory and kitchen entrances.
-	for x in range(7, 15):
-		_paint_wall_cell(props, x, 12, false, true)
-		_paint_wall_cell(props, x, 13, false, true)
-	for x in [8, 11, 14]:
-		_paint_cell(props, x, 12, SRC_TEMPLE, TEMPLE_WINDOW, true)
-	_paint_cell(props, 9, 13, SRC_TEMPLE, TEMPLE_DOOR, true)
-	_paint_cell(props, 12, 13, SRC_TEMPLE, TEMPLE_DOOR_KITCHEN, true)
-
-
-static func _stamp_main_hall(props: TileMapLayer) -> void:
-	var cells := {}
-	_fill_rect(cells, 30, 2, 8, 9)
-	_fill_rect(cells, 30, 11, 13, 6)
-	_paint_stone_mass(props, cells, 4)
-	# West facade faces the Quad.
-	for y in range(6, 11):
-		_paint_wall_cell(props, 30, y, y == 6, false)
-		_paint_wall_cell(props, 31, y, y == 6, false)
-	for y in [6, 8, 10]:
-		_paint_cell(props, 31, y, SRC_TEMPLE, TEMPLE_WINDOW, true)
-	_paint_cell(props, 30, 8, SRC_TEMPLE, TEMPLE_DOOR, true)
-	# South facade opens onto the paved square and the training yard.
-	for y in range(15, 17):
-		for x in range(30, 43):
-			_paint_wall_cell(props, x, y, y == 15, y == 16)
-	for x in [31, 33, 38, 40, 42]:
-		_paint_cell(props, x, 15, SRC_TEMPLE, TEMPLE_WINDOW, true)
-	_paint_cell(props, 34, 15, SRC_TEMPLE, TEMPLE_ARCH_L, true)
-	_paint_cell(props, 35, 15, SRC_TEMPLE, TEMPLE_ARCH_M, true)
-	_paint_cell(props, 36, 15, SRC_TEMPLE, TEMPLE_ARCH_R, true)
-	_paint_cell(props, 34, 16, SRC_TEMPLE, TEMPLE_ARCH_BL, true)
-	_paint_cell(props, 35, 16, SRC_TEMPLE, TEMPLE_ARCH_BM, true)
-	_paint_cell(props, 36, 16, SRC_TEMPLE, TEMPLE_ARCH_BR, true)
-	_paint_cell(props, 41, 16, SRC_TEMPLE, TEMPLE_DOOR_ORNATE, true)
-	# East opening toward the walled training yard.
-	_paint_cell(props, 42, 15, SRC_TEMPLE, TEMPLE_WINDOW, true)
-	_paint_cell(props, 42, 16, SRC_TEMPLE, TEMPLE_DOOR, true)
-
-
-static func _paint_stone_mass(props: TileMapLayer, cells: Dictionary, roof_rows: int) -> void:
-	var column_top := {}
-	for cell in cells.keys():
-		if not column_top.has(cell.x) or cell.y < column_top[cell.x]:
-			column_top[cell.x] = cell.y
-	var roof_cells := {}
-	for cell in cells.keys():
-		if cell.y < int(column_top[cell.x]) + roof_rows:
-			roof_cells[cell] = true
-	for cell in cells.keys():
-		if roof_cells.has(cell):
-			_paint_cell(props, cell.x, cell.y, SRC_TEMPLE, _roof_atlas(cell, roof_cells), true)
-		else:
-			var top := roof_cells.has(cell + Vector2i(0, -1))
-			var base := not cells.has(cell + Vector2i(0, 1))
-			_paint_wall_cell(props, cell.x, cell.y, top, base)
-
-
-static func _paint_wall_cell(props: TileMapLayer, x: int, y: int, top: bool, base: bool) -> void:
-	var atlas := TEMPLE_WALL
-	if top:
-		atlas = TEMPLE_WALL_TOP
-	elif base:
-		atlas = TEMPLE_WALL_BASE
-	_paint_cell(props, x, y, SRC_TEMPLE, atlas, true)
-
-
-static func _roof_atlas(cell: Vector2i, cells: Dictionary) -> Vector2i:
-	var n := cells.has(cell + Vector2i(0, -1))
-	var s := cells.has(cell + Vector2i(0, 1))
-	var w := cells.has(cell + Vector2i(-1, 0))
-	var e := cells.has(cell + Vector2i(1, 0))
-	if not n and not w:
-		return TEMPLE_ROOF_NW
-	if not n and not e:
-		return TEMPLE_ROOF_NE
-	if not s and not w:
-		return TEMPLE_ROOF_SW
-	if not s and not e:
-		return TEMPLE_ROOF_SE
-	if not n:
-		return TEMPLE_ROOF_N
-	if not s:
-		return TEMPLE_ROOF_S
-	if not w:
-		return TEMPLE_ROOF_W
-	if not e:
-		return TEMPLE_ROOF_E
-	return TEMPLE_ROOF_FILL
-
-
-static func _stamp_admin_hall(props: TileMapLayer, x: int, y: int) -> void:
-	# One compact weathered stone hall with cracked Temple brick and an open missing-door arch.
-	var cells := {}
-	_fill_rect(cells, x, y, 4, 5)
-	_paint_stone_mass(props, cells, 2)
-	_paint_cell(props, x + 3, y + 2, SRC_TEMPLE, TEMPLE_CRACK_WALL, true)
-	_paint_cell(props, x, y + 3, SRC_TEMPLE, TEMPLE_CRACK_WALL, true)
-	_paint_cell(props, x + 1, y + 3, SRC_TEMPLE, TEMPLE_WINDOW, true)
-	_paint_cell(props, x + 3, y + 3, SRC_ABANDONED, Vector2i(14, 8), true)
-	# Missing front door stays open.
-	_paint_cell(props, x + 1, y + 4, SRC_TEMPLE, TEMPLE_DOOR, true)
-	_paint_cell(props, x + 2, y + 4, SRC_TEMPLE, TEMPLE_ARCH_BM, true)
-	_paint_cell(props, x - 1, y + 5, SRC_TEMPLE, TEMPLE_RUBBLE, true)
-	_paint_cell(props, x + 4, y + 4, SRC_TEMPLE, Vector2i(13, 11), true)
-	_paint_cell(props, x + 4, y + 2, SRC_ABANDONED, Vector2i(4, 5), true)
+static func _add_buildings(host: Node2D) -> void:
+	# Buildings share the Entities y-sort, so heroes pass in front of doors and behind roofs.
+	var entities := host.get_node("Entities") as Node2D
+	for data in BUILDINGS:
+		var body := StaticBody2D.new()
+		body.name = data["name"]
+		body.collision_layer = 1
+		body.collision_mask = 0
+		var ground := Vector2(0, data["base"])
+		body.position = ground
+		var sprite := Sprite2D.new()
+		sprite.name = "Sprite2D"
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.texture = load(BUILDING_DIR + data["texture"] + ".png")
+		sprite.centered = false
+		sprite.position = data["origin"] - ground
+		body.add_child(sprite)
+		for area: Rect2 in data["solid"]:
+			var shape := RectangleShape2D.new()
+			shape.size = area.size
+			var collider := CollisionShape2D.new()
+			collider.shape = shape
+			collider.position = area.get_center() - ground
+			body.add_child(collider)
+		entities.add_child(body)
 
 
 static func _paint_training_yard(props: TileMapLayer) -> void:
 	# Walled outdoor yard attached to the south-east of the Main Hall.
 	for x in range(38, 47):
-		_paint_cell(props, x, 18, SRC_HOUSE, Vector2i(9, 4), true)
+		# Leave a gap below the Main Hall's yard door.
+		if x < 41 or x > 43:
+			_paint_cell(props, x, 18, SRC_HOUSE, Vector2i(9, 4), true)
 		_paint_cell(props, x, 28, SRC_HOUSE, Vector2i(9, 4), true)
 	for y in range(19, 28):
 		_paint_cell(props, 46, y, SRC_HOUSE, Vector2i(11, 4), true)
@@ -487,20 +408,20 @@ static func _paint_training_yard(props: TileMapLayer) -> void:
 
 static func _paint_trees_and_flowers(props: TileMapLayer, decor: TileMapLayer) -> void:
 	var tree_spots := [
-		Vector2i(16, 2), Vector2i(22, 2), Vector2i(27, 3),
-		Vector2i(16, 8), Vector2i(26, 8),
+		Vector2i(16, 2), Vector2i(23, 2), Vector2i(26, 2),
+		Vector2i(17, 6), Vector2i(25, 7),
 		Vector2i(16, 20), Vector2i(24, 25),
 		Vector2i(8, 20), Vector2i(13, 21),
 		Vector2i(24, 27), Vector2i(44, 14),
-		Vector2i(42, 2), Vector2i(44, 8), Vector2i(44, 16),
+		Vector2i(42, 2), Vector2i(38, 5), Vector2i(44, 8),
 		Vector2i(7, 27), Vector2i(14, 27),
 	]
 	for spot in tree_spots:
 		_stamp_tree(props, spot.x, spot.y)
 
 	var flowers := [
-		Vector2i(17, 6), Vector2i(24, 6), Vector2i(18, 11), Vector2i(25, 12),
-		Vector2i(17, 16), Vector2i(26, 16), Vector2i(19, 20), Vector2i(25, 18),
+		Vector2i(19, 3), Vector2i(24, 6), Vector2i(18, 12), Vector2i(25, 12),
+		Vector2i(17, 16), Vector2i(26, 16), Vector2i(19, 20), Vector2i(25, 20),
 		Vector2i(12, 19), Vector2i(15, 24), Vector2i(26, 22), Vector2i(44, 20),
 	]
 	var flower_tiles := [
@@ -513,9 +434,9 @@ static func _paint_trees_and_flowers(props: TileMapLayer, decor: TileMapLayer) -
 
 	# Weeds and moss around the dusty Administrative Hall.
 	_paint_cell(decor, 17, 23, SRC_ABANDONED, Vector2i(4, 5))
-	_paint_cell(decor, 22, 23, SRC_ABANDONED, Vector2i(5, 5))
+	_paint_cell(decor, 23, 25, SRC_ABANDONED, Vector2i(5, 5))
 	_paint_cell(decor, 17, 28, SRC_ABANDONED, Vector2i(1, 5))
-	_paint_cell(decor, 22, 28, SRC_ABANDONED, Vector2i(2, 5))
+	_paint_cell(decor, 23, 28, SRC_ABANDONED, Vector2i(2, 5))
 
 
 static func _stamp_tree(props: TileMapLayer, x: int, y: int) -> void:
@@ -528,26 +449,23 @@ static func _stamp_tree(props: TileMapLayer, x: int, y: int) -> void:
 
 
 static func _paint_details(props: TileMapLayer, _decor: TileMapLayer) -> void:
-	# Kitchen crates, barrels, and a chimney beside the Dormitory door.
-	_paint_cell(props, 8, 14, SRC_ELEMENT, Vector2i(0, 0), true)
+	# Kitchen crates and barrels beside the Dormitory's south doors.
+	_paint_cell(props, 7, 14, SRC_ELEMENT, Vector2i(0, 0), true)
 	_paint_cell(props, 13, 14, SRC_ELEMENT, Vector2i(1, 0), true)
 	_paint_cell(props, 14, 14, SRC_ELEMENT, Vector2i(4, 0), true)
-	_paint_cell(props, 7, 1, SRC_HOUSE, Vector2i(31, 8), true)
-	_paint_cell(props, 8, 1, SRC_HOUSE, Vector2i(32, 8), true)
-	# Main Hall columns and academy crates beside the paved square.
-	_paint_cell(props, 33, 17, SRC_TEMPLE, TEMPLE_COLUMN_TOP, true)
-	_paint_cell(props, 33, 18, SRC_TEMPLE, TEMPLE_COLUMN_MID, true)
-	_paint_cell(props, 33, 19, SRC_TEMPLE, TEMPLE_COLUMN_BASE, true)
-	_paint_cell(props, 37, 17, SRC_TEMPLE, TEMPLE_COLUMN_TOP, true)
-	_paint_cell(props, 37, 18, SRC_TEMPLE, TEMPLE_COLUMN_MID, true)
-	_paint_cell(props, 37, 19, SRC_TEMPLE, TEMPLE_COLUMN_BASE, true)
-	_paint_cell(props, 29, 17, SRC_ELEMENT, Vector2i(8, 0), true)
-	_paint_cell(props, 43, 17, SRC_ELEMENT, Vector2i(11, 0), true)
-	# Administrative Hall: two barrels and a crate for the missing-door desk nod.
+	# Stone columns mark the far corners of the paved square.
+	for x in [PLAZA_X, PLAZA_X + PLAZA_W - 1]:
+		_paint_cell(props, x, PLAZA_Y + 3, SRC_TEMPLE, TEMPLE_COLUMN_TOP)
+		_paint_cell(props, x, PLAZA_Y + 4, SRC_TEMPLE, TEMPLE_COLUMN_MID)
+		_paint_cell(props, x, PLAZA_Y + 5, SRC_TEMPLE, TEMPLE_COLUMN_BASE, true)
+	_paint_cell(props, 27, 17, SRC_ELEMENT, Vector2i(8, 0), true)
+	_paint_cell(props, 45, 17, SRC_ELEMENT, Vector2i(11, 0), true)
+	# Administrative Hall: barrels and a crate on the west side keep the open doorway clear.
 	_paint_cell(props, 18, 28, SRC_ELEMENT, Vector2i(0, 0), true)
-	_paint_cell(props, 21, 28, SRC_ELEMENT, Vector2i(1, 0), true)
 	_paint_cell(props, 17, 28, SRC_ELEMENT, Vector2i(4, 0), true)
-	_paint_cell(props, 22, 27, SRC_HOUSE, Vector2i(29, 10), true)
+	_paint_cell(props, 16, 28, SRC_ELEMENT, Vector2i(1, 0), true)
+	_paint_cell(props, 16, 27, SRC_TEMPLE, TEMPLE_RUBBLE, true)
+	_paint_cell(props, 22, 28, SRC_TEMPLE, Vector2i(13, 11))
 	# North and south tree-line posts so the Quad reads as a closed campus corner.
 	for x in range(6, MAP_W):
 		if x % 5 == 0:
@@ -567,9 +485,9 @@ static func _add_world_labels(host: Node2D) -> void:
 		child.queue_free()
 	_make_label(labels, Vector2(18, 176), "South Bridge\nKing's Park & Weaponsmith")
 	_make_label(labels, Vector2(112, 16), "Dormitory & Kitchens")
-	_make_label(labels, Vector2(500, 16), "Main Hall")
-	_make_label(labels, Vector2(292, 352), "Administrative Hall")
-	_make_label(labels, Vector2(620, 276), "Training Yard")
+	_make_label(labels, Vector2(496, 14), "Main Hall")
+	_make_label(labels, Vector2(268, 334), "Administrative Hall")
+	_make_label(labels, Vector2(618, 430), "Training Yard")
 
 
 static func _make_label(parent: Node2D, at_position: Vector2, text: String) -> void:
@@ -597,10 +515,10 @@ static func _add_lanterns(host: Node2D) -> void:
 		child.queue_free()
 
 	var spots := [
-		Vector2(168, 120), Vector2(360, 120), Vector2(456, 168),
-		Vector2(200, 232), Vector2(360, 248), Vector2(560, 296),
-		Vector2(300, 360), Vector2(640, 360), Vector2(96, 216),
-		Vector2(680, 328),
+		Vector2(272, 168), Vector2(360, 120), Vector2(416, 200),
+		Vector2(165, 232), Vector2(360, 248), Vector2(464, 296),
+		Vector2(576, 296), Vector2(276, 440), Vector2(96, 216),
+		Vector2(696, 328),
 	]
 	var light_texture := _make_light_texture()
 	for spot in spots:
@@ -617,7 +535,7 @@ static func _add_lanterns(host: Node2D) -> void:
 		light.name = "PointLight2D"
 		light.texture = light_texture
 		light.color = Color(1.0, 0.78, 0.42, 1.0)
-		light.energy = 1.15
+		light.energy = 0.75
 		light.texture_scale = 1.6
 		light.enabled = false
 		light.shadow_enabled = false
