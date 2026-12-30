@@ -34,11 +34,12 @@ Open **`knight/project.godot`** and make changes in **`knight/`**.
 What the courtyard currently includes:
 
 - A 16 × 16 Ninja Adventure yard with grass, dirt paths, trees, flowers, a south fence, and the orange-roof schoolhouse
-- One shared player body that can become Buddy or Baerus Maxus
+- One shared player body that can become Buddy, Baerus Maxus, or Dracizard
 - Four-direction walking, with diagonal input normalized so speed stays even
 - Facing locked to up, down, left, and right for attacks
 - Buddy's directional sword swing, with a short-lived hitbox and slash effect
 - Baerus Maxus's firebolt, which travels in the facing direction and bursts on impact
+- Dracizard's fiery claw slash, which uses the same short-lived melee hitbox with slash and flame effects
 - A training dummy that flashes, shakes, plays a hit sound, and keeps a running hit counter
 - A Day / Night lighting tween on **T** or **N**, plus a HUD phase label
 - Nighttime slimes that wander, chase, take sword or firebolt hits, and award Combat XP
@@ -77,22 +78,23 @@ Older `P1 ...` and `P2 ...` actions remain in `knight/project.godot` for the lef
 | --- | --- | --- | --- | --- | --- |
 | **Buddy** | `knight/resources/characters/buddy.tres` | Knight | `sword` | 6 | Default hero. Idle / Walk / Attack frames come from the Ninja Adventure Knight sheet at `knight/assets/ninja_adventure/Actor/Character/Knight/SpriteSheet.png`. |
 | **Baerus Maxus** | `knight/resources/characters/baerus_maxus.tres` | Grizzly Bear Mage | `firebolt` | 3 | Custom 128 × 64 sheet at `knight/assets/sprites/baerus_maxus.png`, sliced as 32 × 32 frames: four Idle frames on the top row and four Walk frames on the bottom row. The sprite shows a green hood and a fallen oak-branch staff. |
+| **Dracizard** ("Drac") | `knight/resources/characters/dracizard.tres` | Dragon Ranger | `claw` | 6 | Front-line fighter. Custom 128 × 128 sheet at `knight/assets/sprites/dracizard.png`, sliced as 32 × 32 frames. Columns are Down, Up, Left, and Right. Rows are Idle 1, Walk step A, Idle 2, and Walk step B. Feet sit at `y=30`, matching Baerus Maxus. |
 
-Both characters share `knight/scenes/top_down/buddy.tscn` and `knight/scripts/top_down/buddy.gd`. Swapping applies the selected `CharacterData` in place: sprite frames, movement speed, and attack type.
+All three characters share `knight/scenes/top_down/buddy.tscn` and `knight/scripts/top_down/buddy.gd`. Swapping applies the selected `CharacterData` in place: sprite frames, movement speed, and attack type.
 
 Current stats use a 1–10 scale:
 
-| Stat | Buddy | Baerus Maxus |
-| --- | --- | --- |
-| Strength | 6 | 8 |
-| Toughness | 6 | 10 |
-| Speed | 6 | 3 |
-| Brains | 5 | 8 |
-| Sneakiness | 4 | 1 |
-| Charm | 6 | 7 |
-| Night Vision | 5 | 5 |
+| Stat | Buddy | Baerus Maxus | Dracizard |
+| --- | --- | --- | --- |
+| Strength | 6 | 8 | 8 |
+| Toughness | 6 | 10 | 7 |
+| Speed | 6 | 3 | 6 |
+| Brains | 5 | 8 | 4 |
+| Sneakiness | 4 | 1 | 2 |
+| Charm | 6 | 7 | 5 |
+| Night Vision | 5 | 5 | 6 |
 
-Movement speed is `speed × 14`, so Buddy walks at 84 pixels per second and Baerus Maxus walks at 42. The other stats are stored on the resource for later systems. The HUD currently shows the hero name and class.
+Movement speed is `speed × 14`, so Buddy and Dracizard walk at 84 pixels per second and Baerus Maxus walks at 42. The other stats are stored on the resource for later systems. The HUD currently shows the hero name and class.
 
 ### CharacterData pipeline
 
@@ -100,10 +102,10 @@ New playable heroes are added as Godot resources:
 
 1. Add a sprite sheet under `knight/assets/sprites/`.
 2. Create a `CharacterData` resource in `knight/resources/characters/`, using `knight/scripts/top_down/character_data.gd`.
-3. Fill in `character_name`, `character_class`, `attack_type` (`sword` or `firebolt`), the 1–10 stats, and `sprite_frames` with `Idle` and `Walk` animations.
+3. Fill in `character_name`, optional `nickname`, `character_class`, `attack_type` (`sword`, `firebolt`, or `claw`), the 1–10 stats, and `sprite_frames`. Directional heroes use `IdleDown` / `WalkDown` and the matching Up, Left, and Right clips. Non-directional heroes use `Idle` and `Walk`.
 4. Preload the new `.tres` file in `knight/scripts/top_down/courtyard.gd` and append it to the courtyard roster.
 
-`CharacterData` lives at `res://scripts/top_down/character_data.gd`. The courtyard loads `buddy.tres` and `baerus_maxus.tres`, then cycles that roster when the player swaps characters.
+`CharacterData` lives at `res://scripts/top_down/character_data.gd`. The courtyard loads `buddy.tres`, `baerus_maxus.tres`, and `dracizard.tres`, then cycles that roster when the player swaps characters.
 
 ### Art and audio currently in use
 
@@ -115,8 +117,10 @@ The courtyard uses the CC0 Ninja Adventure pack for tiles, Buddy, slimes, and co
 | Knight sheet | `knight/assets/ninja_adventure/Actor/Character/Knight/SpriteSheet.png` | Buddy four-direction Idle / Walk / Attack frames |
 | Slime sheet | `knight/assets/ninja_adventure/Actor/Monster/Slime/Slime.png` | Nighttime slime bounce frames: Down, Up, Left, Right |
 | Baerus Maxus sheet | `knight/assets/sprites/baerus_maxus.png` | Baerus Maxus Idle / Walk frames |
+| Dracizard sheet | `knight/assets/sprites/dracizard.png` | Dracizard four-direction Idle / Walk frames |
 | Sword | `knight/assets/ninja_adventure/Items/Equipment/Weapon/Sword.png` | Buddy swing sprite |
-| Sword slash | `knight/assets/ninja_adventure/FX/Attack/Cut/SpriteSheet.png` | Slash effect |
+| Sword slash | `knight/assets/ninja_adventure/FX/Attack/Cut/SpriteSheet.png` | Slash effect for sword and claw attacks |
+| Flame puff | `knight/assets/ninja_adventure/FX/Elemental/Flam/puff_sheet.png` | Firebolt impact burst and Dracizard claw flame |
 | Training dummy | `knight/assets/sprites/training_dummy.png` | Practice target |
 | Firebolt | `knight/assets/ninja_adventure/FX/Projectile/Fireball.png` | Baerus Maxus projectile |
 | Firebolt puff | `knight/assets/ninja_adventure/FX/Elemental/Flam/puff_sheet.png` | Impact burst |
@@ -139,12 +143,13 @@ Ninja Adventure credits live in [`knight/assets/ninja_adventure/ATTRIBUTION.txt`
 | `knight/scenes/top_down/courtyard.tscn` | Main courtyard: tiles, props, dummy, player, camera, lighting, and HUD |
 | `knight/scripts/top_down/courtyard.gd` | Day / Night toggle, slime spawn and despawn, Combat XP, roster swap, and HUD text |
 | `knight/scenes/top_down/buddy.tscn` | Shared player body, collision, sword pivot, and attack audio |
-| `knight/scripts/top_down/buddy.gd` | Top-down movement, facing, sword swing, firebolt cast, bump knockback, and invulnerability blink |
+| `knight/scripts/top_down/buddy.gd` | Top-down movement, facing, sword swing, claw slash, firebolt cast, bump knockback, and invulnerability blink |
 | `knight/scenes/top_down/slime.tscn` | Reusable slime body, bounce frames, hurtbox, and hit sound |
 | `knight/scripts/top_down/slime.gd` | Four-direction bounce animation, wander / chase hops, hit flash, knockback, and defeat pop |
 | `knight/scripts/top_down/character_data.gd` | Shared playable-character resource |
 | `knight/resources/characters/buddy.tres` | Buddy the Knight definition |
 | `knight/resources/characters/baerus_maxus.tres` | Baerus Maxus definition |
+| `knight/resources/characters/dracizard.tres` | Dracizard definition |
 | `knight/scenes/top_down/training_dummy.tscn` | Dummy sprite, collision, hurtbox, hit label, and hit sound |
 | `knight/scripts/top_down/training_dummy.gd` | Hit counter, flash / shake feedback, and every-fifth-hit burst |
 | `knight/scenes/top_down/firebolt.tscn` | Firebolt projectile scene |
@@ -155,7 +160,7 @@ Ninja Adventure credits live in [`knight/assets/ninja_adventure/ATTRIBUTION.txt`
 
 ### Current prototype loop
 
-The playable loop today is: enter the courtyard, walk around the yard, swap between Buddy and Baerus Maxus, attack the training dummy, toggle Night to fight slimes for Combat XP, and return to Day to clear the yard. The dummy hit counter and Combat XP reset when the scene reloads. Save data, school lessons that raise the cap, potions, and hearts are still ahead.
+The playable loop today is: enter the courtyard, walk around the yard, swap among Buddy, Baerus Maxus, and Dracizard, attack the training dummy, toggle Night to fight slimes for Combat XP, and return to Day to clear the yard. The dummy hit counter and Combat XP reset when the scene reloads. Save data, school lessons that raise the cap, potions, and hearts are still ahead.
 
 ### Folder structure
 
@@ -198,7 +203,8 @@ Night_Knight_School/
 │   ├── resources/
 │   │   └── characters/
 │   │       ├── buddy.tres
-│   │       └── baerus_maxus.tres
+│   │       ├── baerus_maxus.tres
+│   │       └── dracizard.tres
 │   └── assets/
 │       ├── ninja_adventure/
 │       ├── sprites/
@@ -224,7 +230,7 @@ Confirm these in the editor before larger changes.
 
 - **Project naming:** `config/name` is `Knights`; the game is Night Knight School.
 - **Buddy art:** Buddy uses the 16 × 16 Ninja Adventure Knight sheet with four-direction animations.
-- **Shared player scene:** the courtyard player node is still named `Buddy` even after swapping to Baerus Maxus.
+- **Shared player scene:** the courtyard player node is still named `Buddy` even after swapping to Baerus Maxus or Dracizard.
 - **HUD key hints:** the on-screen help lists **T** and **C**. **N** and **Tab** are also bound.
 - **Exports mixed with source:** web and macOS export files sit in `knight/` beside the source. Those builds predate the courtyard work and can lag behind the current main scene.
 - **Unused tutorial assets:** extra Orc sheets, fruit, slimes, coins, platforms, and several sound effects remain in the asset folders from the earlier prototype.
@@ -249,12 +255,12 @@ Night Knight School is viewed from above, like the original *Legend of Zelda*:
 - Simple, readable combat and interaction
 - Clear feedback for health, XP, XP cap, and items such as potions
 
-The courtyard already covers the first playable overhead room: walking, collision, a following camera, two heroes, a practice target, Day / Night lighting, and nighttime slimes. Later work can add more rooms, a follow camera for larger maps, hearts, and school lessons that raise the XP cap.
+The courtyard already covers the first playable overhead room: walking, collision, a following camera, three heroes, a practice target, Day / Night lighting, and nighttime slimes. Later work can add more rooms, a follow camera for larger maps, hearts, and school lessons that raise the XP cap.
 
 | Piece | Status | Role |
 | --- | --- | --- |
-| Player scene | Implemented | Shared courtyard body with four-direction movement, facing, sword swing, and firebolt cast |
-| Character roster | Implemented | Buddy and Baerus Maxus, swapped in place from `CharacterData` resources |
+| Player scene | Implemented | Shared courtyard body with four-direction movement, facing, sword swing, claw slash, and firebolt cast |
+| Character roster | Implemented | Buddy, Baerus Maxus, and Dracizard, swapped in place from `CharacterData` resources |
 | Courtyard room | Implemented | Overhead starter yard with walls, props, and a training dummy |
 | Camera | Implemented | Fixed courtyard camera that frames the 320 × 192 room |
 | HUD | Partial | Phase, active hero, Combat XP, XP cap, and controls. Hearts and items are still ahead |
@@ -279,6 +285,7 @@ The courtyard Day / Night toggle is the first visible piece of that cycle. Start
 | --- | --- | --- |
 | **Buddy** | Playable | Knight. Sword attack. Default courtyard hero. |
 | **Baerus Maxus** | Playable | Grizzly Bear Mage. Firebolt attack. |
+| **Dracizard** | Playable | Dragon Ranger. Front-line claw attack. |
 | Additional knights | Planned | More knight adventurers for the growing roster |
 | Additional mages | Planned | More mage adventurers as art and design are ready |
 | Other adventurers | Planned | Further playable characters added through `CharacterData` |
@@ -307,4 +314,4 @@ After that first slice, expand maps, add more lessons and potions, and bring in 
 
 ## Credits
 
-Courtyard tiles, Buddy, slime, sword, slash, and firebolt art come from the CC0 Ninja Adventure pack by Pixel-boy and AAA. See [`knight/assets/ninja_adventure/ATTRIBUTION.txt`](knight/assets/ninja_adventure/ATTRIBUTION.txt). Music, sound effects, and fonts come from the Brackeys pack; see [`knight/assets/LICENSE & CREDITS.txt`](knight/assets/LICENSE%20&%20CREDITS.txt). Baerus Maxus and the training dummy are project prototype art. Repository source is under the MIT [`LICENSE`](LICENSE).
+Courtyard tiles, Buddy, slime, sword, slash, flame, and firebolt art come from the CC0 Ninja Adventure pack by Pixel-boy and AAA. See [`knight/assets/ninja_adventure/ATTRIBUTION.txt`](knight/assets/ninja_adventure/ATTRIBUTION.txt). Music, sound effects, and fonts come from the Brackeys pack; see [`knight/assets/LICENSE & CREDITS.txt`](knight/assets/LICENSE%20&%20CREDITS.txt). Baerus Maxus, Dracizard, and the training dummy are project prototype art. Repository source is under the MIT [`LICENSE`](LICENSE).

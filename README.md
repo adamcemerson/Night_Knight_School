@@ -7,7 +7,7 @@ The tone is approachable, adventurous, and encouraging. Clone the repository, op
 ## What the game is
 
 - **Perspective and genre:** Top-down 2D action-adventure / RPG, in the spirit of the original *Legend of Zelda*. The player looks down on the world, walks in four directions, explores rooms and outdoor areas, talks to people, and fights monsters.
-- **Playable characters:** The courtyard roster currently includes **Buddy** the Knight and **Baerus Maxus** the Grizzly Bear Mage. More adventurers can join through the shared `CharacterData` pipeline.
+- **Playable characters:** The courtyard roster currently includes **Buddy** the Knight, **Baerus Maxus** the Grizzly Bear Mage, and **Dracizard** the Dragon Ranger. More adventurers can join through the shared `CharacterData` pipeline.
 - **Core loop:** A Day / Night cycle with an **XP cap**. School raises how far a student *can* grow. Night adventuring is where they earn real strength.
 
 ## The Day / Night XP-cap loop
@@ -44,7 +44,7 @@ The playable courtyard currently includes:
 
 - Four-direction walking with **WASD** or the **Arrow keys**
 - A Day / Night lighting toggle on **T** or **N**
-- Attacks on **Space** or **J**: Buddy swings a sword; Baerus Maxus casts a firebolt
+- Attacks on **Space** or **J**: Buddy swings a sword; Baerus Maxus casts a firebolt; Dracizard slashes with a fiery claw
 - Character swap on **C** or **Tab**
 - A training dummy with a visible hit counter
 - Nighttime slimes that hop around the yard, chase nearby heroes, and can be defeated for Combat XP
@@ -70,7 +70,7 @@ For folder notes, the character pipeline, art credits, and next milestones, see 
 | Attack | **Space** or **J** |
 | Swap character | **C** or **Tab** |
 
-Press **T** or **N** to enter Night, then fight the slimes with sword slashes or firebolts. Each slime takes three hits. A slime bump knocks the hero back and grants a short invulnerability blink.
+Press **T** or **N** to enter Night, then fight the slimes with sword slashes, firebolts, or claw strikes. Each slime takes three hits. A slime bump knocks the hero back and grants a short invulnerability blink.
 
 ## Playable roster
 
@@ -78,6 +78,7 @@ Press **T** or **N** to enter Night, then fight the slimes with sword slashes or
 | --- | --- | --- | --- |
 | **Buddy** | Knight | Sword slash | Starts as the active hero. Uses the Ninja Adventure Knight sheet with four-direction Idle / Walk frames and a directional sword swing. |
 | **Baerus Maxus** | Grizzly Bear Mage | Firebolt | Custom pixel-art sheet with a green hood and oak-branch staff. Walks more slowly and casts a firebolt in the facing direction. |
+| **Dracizard** ("Drac") | Dragon Ranger | Claw slash | Front-line fighter. Custom 128 × 128 sheet with four-direction Idle / Walk frames. Speed 6 matches Buddy and is brisker than Baerus Maxus. |
 
 New heroes are added as `CharacterData` resources under `knight/resources/characters/`. Each resource stores the display name, class, attack type, 1–10 stats, and sprite frames.
 
@@ -91,4 +92,4 @@ New heroes are added as `CharacterData` resources under `knight/resources/charac
 | [`knights/`](knights/) | Older leftover Godot project from the initial commit |
 | [`LICENSE`](LICENSE) | MIT license for this repository |
 
-Courtyard tiles, Buddy, slime, sword, slash, and firebolt art come from the CC0 Ninja Adventure pack by Pixel-boy and AAA. Credits live in [`knight/assets/ninja_adventure/ATTRIBUTION.txt`](knight/assets/ninja_adventure/ATTRIBUTION.txt). Music, sound effects, and fonts come from the Brackeys tutorial pack; see [`knight/assets/LICENSE & CREDITS.txt`](knight/assets/LICENSE%20&%20CREDITS.txt). Baerus Maxus and the training dummy are project-specific prototype art.
+Courtyard tiles, Buddy, slime, sword, slash, flame, and firebolt art come from the CC0 Ninja Adventure pack by Pixel-boy and AAA. Credits live in [`knight/assets/ninja_adventure/ATTRIBUTION.txt`](knight/assets/ninja_adventure/ATTRIBUTION.txt). Music, sound effects, and fonts come from the Brackeys tutorial pack; see [`knight/assets/LICENSE & CREDITS.txt`](knight/assets/LICENSE%20&%20CREDITS.txt). Baerus Maxus, Dracizard, and the training dummy are project-specific prototype art.

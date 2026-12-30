@@ -2,7 +2,7 @@ extends CharacterBody2D
 
 ## Top-down movement and attacks for the active courtyard character.
 ## Diagonal input is normalized so walking speed stays even in every direction.
-## Facing is locked to four cardinal directions for sword swings and firebolts.
+## Facing is locked to four cardinal directions for sword swings, claw slashes, and firebolts.
 
 const SWING_DURATION := 0.16
 const SWING_COOLDOWN := 0.28
@@ -13,6 +13,8 @@ const CAST_COOLDOWN := 0.34
 const FIREBOLT_SPAWN_DISTANCE := 12.0
 const DEFAULT_MOVE_SPEED := 84.0
 const SLASH_FRAME_COUNT := 4
+const FLAME_FRAME_COUNT := 6
+const CLAW_TINT := Color(1.45, 0.62, 0.22, 1.0)
 const BUMP_KNOCKBACK_SPEED := 96.0
 const BUMP_KNOCKBACK_SECONDS := 0.14
 const INVULN_SECONDS := 0.85
@@ -26,6 +28,7 @@ const FIREBOLT_SCENE := preload("res://scenes/top_down/firebolt.tscn")
 @onready var sword_pivot: Node2D = $SwordPivot
 @onready var sword_sprite: Sprite2D = $SwordPivot/SwordSprite
 @onready var slash_sprite: Sprite2D = $SwordPivot/SlashSprite
+@onready var flame_sprite: Sprite2D = $SwordPivot/FlameSprite
 @onready var sword_hitbox: Area2D = $SwordPivot/SwordHitbox
 @onready var swing_sfx: AudioStreamPlayer = $SwingSfx
 @onready var cast_sfx: AudioStreamPlayer = $CastSfx
@@ -54,7 +57,9 @@ func _ready() -> void:
 	sword_hitbox.monitorable = false
 	sword_sprite.visible = false
 	slash_sprite.visible = false
+	flame_sprite.visible = false
 	slash_sprite.hframes = SLASH_FRAME_COUNT
+	flame_sprite.hframes = FLAME_FRAME_COUNT
 	sword_hitbox.area_entered.connect(_on_sword_hitbox_area_entered)
 	if character_data:
 		apply_character_data(character_data)
@@ -153,10 +158,17 @@ func start_swing() -> void:
 	swing_elapsed = 0.0
 	cooldown_remaining = SWING_COOLDOWN
 	hit_targets.clear()
-	sword_sprite.visible = true
+	var is_claw := attack_type == "claw"
+	sword_sprite.visible = not is_claw
 	slash_sprite.visible = true
 	slash_sprite.frame = 0
+	slash_sprite.modulate = CLAW_TINT if is_claw else Color.WHITE
+	flame_sprite.visible = is_claw
+	flame_sprite.frame = 0
 	sword_sprite.rotation = -0.85
+	if is_claw:
+		staff_flash_remaining = SWING_DURATION
+		animated_sprite.modulate = Color(1.4, 0.85, 0.45, 1.0)
 	_play_attack_animation()
 	_set_hitbox_active(false)
 	if swing_sfx.stream:
@@ -271,6 +283,8 @@ func _update_attack(delta: float) -> void:
 	var progress := clampf(swing_elapsed / SWING_DURATION, 0.0, 1.0)
 	sword_sprite.rotation = lerpf(-0.85, 0.95, progress)
 	slash_sprite.frame = mini(int(progress * float(SLASH_FRAME_COUNT)), SLASH_FRAME_COUNT - 1)
+	if flame_sprite.visible:
+		flame_sprite.frame = mini(int(progress * float(FLAME_FRAME_COUNT)), FLAME_FRAME_COUNT - 1)
 
 	var hitbox_should_be_active := swing_elapsed >= HITBOX_START and swing_elapsed <= HITBOX_END
 	if hitbox_should_be_active != sword_hitbox.monitoring:
@@ -313,8 +327,13 @@ func _end_swing() -> void:
 	_set_hitbox_active(false)
 	sword_sprite.visible = false
 	slash_sprite.visible = false
+	flame_sprite.visible = false
+	slash_sprite.modulate = Color.WHITE
 	sword_sprite.rotation = 0.0
 	hit_targets.clear()
+	if attack_type == "claw":
+		staff_flash_remaining = 0.0
+		animated_sprite.modulate = Color(1, 1, 1, 1)
 
 
 func _cancel_attacks() -> void:
