@@ -2,7 +2,10 @@ extends SceneTree
 
 ## Headless checks for Hemington's Hero Academy Quad.
 
+const WALK_STEP := 4
+
 var _failures: PackedStringArray = []
+var _reachable := {}
 
 
 func _init() -> void:
@@ -82,9 +85,23 @@ func _run() -> void:
 	_expect(_point_hits_world(courtyard, Vector2(312, 400)), "Administrative Hall collision is solid")
 	_expect(not _point_hits_world(courtyard, Vector2(344, 248)), "Quad spawn point is walkable")
 	_expect(not _point_hits_world(courtyard, Vector2(560, 304)), "Main Hall stone square is walkable")
-	_expect(props.get_cell_source_id(Vector2i(10, 5)) == 9, "Dormitory uses continuous Temple stone")
-	_expect(props.get_cell_source_id(Vector2i(33, 5)) == 9, "Main Hall uses continuous Temple stone")
-	_expect(props.get_cell_source_id(Vector2i(19, 25)) == 9, "Administrative Hall uses Temple stone")
+	for building in ["Dormitory", "DormitoryWing", "MainHall", "MainHallPorch", "AdministrativeHall"]:
+		var sprite := courtyard.get_node_or_null("Entities/%s/Sprite2D" % building) as Sprite2D
+		_expect(sprite != null and sprite.texture != null, "%s is one drawn building" % building)
+	var doors := {
+		"Main Hall gate": Vector2(520, 278),
+		"Main Hall Quad porch": Vector2(446, 208),
+		"Main Hall yard door": Vector2(680, 277),
+		"Dormitory door": Vector2(144, 224),
+		"Kitchen door": Vector2(185, 224),
+		"Dormitory wing door": Vector2(229, 160),
+		"Administrative Hall doorway": Vector2(322, 448),
+	}
+	for door in doors:
+		_expect(_point_hits_world(courtyard, doors[door] + Vector2(0, -4)), "%s wall is solid" % door)
+		_expect(_hero_can_walk(courtyard, player, doors[door] + Vector2(0, 8)), "%s is reachable from the Quad" % door)
+	for spawn in courtyard.SLIME_SPAWNS:
+		_expect(not _point_hits_world(courtyard, spawn), "slime spawn %s is clear" % spawn)
 	_expect(ground.get_cell_source_id(Vector2i(35, 19)) == 9, "Main Hall square uses Temple paving")
 	_expect(not _point_hits_world(courtyard, Vector2(56, 224)), "South Bridge deck is walkable")
 	_expect(_point_hits_world(courtyard, Vector2(8, 224)), "South Bridge far edge is blocked")
@@ -100,6 +117,32 @@ func _point_hits_world(courtyard: Node2D, point: Vector2) -> bool:
 	query.collide_with_areas = false
 	query.collide_with_bodies = true
 	return not space.intersect_point(query, 8).is_empty()
+
+
+## Flood-fills the Quad with the hero's feet to prove a spot connects to the start point.
+func _hero_can_walk(courtyard: Node2D, player: CharacterBody2D, target: Vector2) -> bool:
+	if _reachable.is_empty():
+		var space := courtyard.get_world_2d().direct_space_state
+		var feet := RectangleShape2D.new()
+		feet.size = Vector2(10, 6)
+		var query := PhysicsShapeQueryParameters2D.new()
+		query.shape = feet
+		query.collision_mask = 1
+		query.exclude = [player.get_rid()]
+		var start := Vector2i(344, 248) / WALK_STEP
+		var open: Array[Vector2i] = [start]
+		_reachable[start] = true
+		while not open.is_empty():
+			var cell: Vector2i = open.pop_back()
+			for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var next := cell + step
+				if _reachable.has(next):
+					continue
+				query.transform = Transform2D(0.0, Vector2(next * WALK_STEP) + Vector2(0, -3))
+				if space.intersect_shape(query, 1).is_empty():
+					_reachable[next] = true
+					open.append(next)
+	return _reachable.has(Vector2i((target / WALK_STEP).round()))
 
 
 func _expect(condition: bool, message: String) -> void:

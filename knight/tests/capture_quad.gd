@@ -1,78 +1,66 @@
 extends SceneTree
 
 ## Captures Day and Night screenshots of Hemington's Quad.
+## Needs a display: godot --path knight --script res://tests/capture_quad.gd -- <output folder>
+
+const VIEWS := {
+	"quad": Vector2(344, 248),
+	"main_hall": Vector2(520, 300),
+	"main_hall_roofs": Vector2(600, 160),
+	"dormitory": Vector2(200, 248),
+	"admin_hall": Vector2(322, 462),
+	"training_yard": Vector2(664, 320),
+}
+
 
 func _init() -> void:
 	call_deferred("_run")
 
 
 func _run() -> void:
-	var packed := load("res://scenes/top_down/courtyard.tscn") as PackedScene
-	var courtyard := packed.instantiate() as Node2D
+	var args := OS.get_cmdline_user_args()
+	var folder: String = args[0] if not args.is_empty() else "user://quad_captures"
+	DirAccess.make_dir_recursive_absolute(folder)
+	var courtyard := (load("res://scenes/top_down/courtyard.tscn") as PackedScene).instantiate() as Node2D
 	root.add_child(courtyard)
-	await process_frame
-	await process_frame
 	await create_timer(0.5).timeout
-	_save_view("/opt/cursor/artifacts/hemington_quad_stone_day.png")
-
 	var player := courtyard.get_node("Entities/Buddy") as Node2D
-	player.global_position = Vector2(560, 304)
-	await process_frame
-	await create_timer(0.35).timeout
-	_save_view("/opt/cursor/artifacts/hemington_quad_stone_main_hall_plaza_day.png")
-
-	player.global_position = Vector2(200, 168)
-	await process_frame
-	await create_timer(0.35).timeout
-	_save_view("/opt/cursor/artifacts/hemington_quad_stone_dormitory_day.png")
-
 	var camera := courtyard.get_camera() as Camera2D
 	camera.position_smoothing_enabled = false
-	camera.zoom = Vector2(0.4, 0.4)
-	camera.limit_left = -1000
-	camera.limit_top = -1000
-	camera.limit_right = 2000
-	camera.limit_bottom = 2000
-	camera.position = Vector2(40, 0)
-	await process_frame
-	await create_timer(0.2).timeout
-	_save_view("/opt/cursor/artifacts/hemington_quad_stone_overview_day_v2.png")
+	camera.limit_smoothed = false
 
-	camera.zoom = Vector2.ONE
-	camera.limit_left = 0
-	camera.limit_top = 0
-	camera.limit_right = 768
-	camera.limit_bottom = 480
-	camera.position = Vector2.ZERO
-	player.global_position = Vector2(344, 248)
-	await process_frame
-	courtyard._toggle_day_night()
-	await create_timer(0.9).timeout
-	_save_view("/opt/cursor/artifacts/hemington_quad_stone_night.png")
-
-	player.global_position = Vector2(560, 304)
-	await process_frame
-	await create_timer(0.35).timeout
-	_save_view("/opt/cursor/artifacts/hemington_quad_stone_main_hall_plaza_night.png")
-
-	player.global_position = Vector2(680, 400)
-	await process_frame
-	await create_timer(0.35).timeout
-	_save_view("/opt/cursor/artifacts/hemington_quad_stone_training_yard_night.png")
-
-	player.global_position = Vector2(72, 224)
-	await process_frame
-	await create_timer(0.35).timeout
-	_save_view("/opt/cursor/artifacts/hemington_quad_stone_south_bridge_night.png")
-
-	player.global_position = Vector2(312, 430)
-	await process_frame
-	await create_timer(0.35).timeout
-	_save_view("/opt/cursor/artifacts/hemington_quad_stone_admin_hall_v2.png")
+	for phase in ["day", "night"]:
+		if phase == "night":
+			courtyard._toggle_day_night()
+			await create_timer(0.9).timeout
+		for view in VIEWS:
+			player.global_position = VIEWS[view]
+			await create_timer(0.15).timeout
+			await _save_view("%s/%s_%s.png" % [folder, view, phase])
+		await _save_overview(courtyard, camera, "%s/overview_%s.png" % [folder, phase])
 	quit(0)
 
 
+## Shows the whole map without the HUD, then restores the gameplay camera.
+func _save_overview(courtyard: Node2D, camera: Camera2D, path: String) -> void:
+	var hud := courtyard.get_node("HUD") as CanvasLayer
+	var map_size := QuadMap.map_pixel_size()
+	var view_size := root.get_visible_rect().size
+	hud.visible = false
+	camera.top_level = true
+	camera.global_position = map_size / 2.0
+	camera.zoom = Vector2.ONE * minf(view_size.x / map_size.x, view_size.y / map_size.y)
+	camera.limit_enabled = false
+	await create_timer(0.15).timeout
+	await _save_view(path)
+	camera.limit_enabled = true
+	camera.zoom = Vector2.ONE
+	camera.top_level = false
+	camera.position = Vector2.ZERO
+	hud.visible = true
+
+
 func _save_view(path: String) -> void:
-	var image := root.get_viewport().get_texture().get_image()
-	image.save_png(path)
+	await RenderingServer.frame_post_draw
+	root.get_viewport().get_texture().get_image().save_png(path)
 	print("Wrote ", path)
