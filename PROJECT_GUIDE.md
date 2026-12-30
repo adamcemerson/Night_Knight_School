@@ -31,11 +31,11 @@ Open **`knight/project.godot`** and make changes in **`knight/`**.
 
 `knight/` is a playable **top-down Quad prototype**. Hemington's Hero Academy Quad is the default F5 scene. Side-scrolling tutorial scenes remain in the project as leftovers.
 
-The Quad is the southeast corner of the Canal District. A stone-walled Supply Inlet Canal runs down the west edge, and the South Bridge crosses it toward King's Park and the Weaponsmith. The far side of the bridge is blocked for now. East of the canal stands the long Dormitory and Kitchens. The L-shaped Main Hall occupies the east side, with a fenced outdoor training yard attached to its south-east corner. The smaller Administrative Hall sits at the south of the Quad; its front doorway is open, with barrels nearby. Dirt paths, trees, flowers, and lanterns connect the buildings. The map is 48 × 30 tiles, and the camera follows the active hero while staying inside those bounds.
+The Quad is the southeast corner of the Canal District. A stone-walled Supply Inlet Canal runs down the west edge, and the South Bridge crosses it toward King's Park and the Weaponsmith. The far side of the bridge is blocked for now. East of the canal stands the long stone Dormitory and Kitchens. The L-shaped stone Main Hall occupies the east side, with a fenced outdoor training yard attached to its south-east corner and a large flagstone square in front of its main entrance. The smaller Administrative Hall sits at the south of the Quad; its front doorway is open, with barrels nearby. Dirt paths, trees, flowers, and lanterns connect the buildings. The map is 48 × 30 tiles, and the camera follows the active hero while staying inside those bounds.
 
 What the Quad currently includes:
 
-- 16 × 16 Ninja Adventure tiles for grass, paths, academy halls, canal water, stone banks, the wooden bridge, weathered village walls, trees, fences, and yard props
+- 16 × 16 Ninja Adventure tiles for grass, paths, flagstone paving, continuous stone academy halls, canal water, stone banks, the wooden bridge, weathered village walls, trees, fences, and yard props
 - One shared player body that can become Buddy, Baerus Maxus, or Dracizard
 - Four-direction walking, with diagonal input normalized so speed stays even
 - Facing locked to up, down, left, and right for attacks

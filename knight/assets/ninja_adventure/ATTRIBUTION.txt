@@ -9,11 +9,12 @@ These files are a curated starter slice used by the Night Knight School
 top-down Hemington's Hero Academy Quad. Attribution is not required by CC0,
 but the original authors are credited here.
 
-Canal, abandoned-village, and relief tilesets used by the Quad:
+Canal, abandoned-village, relief, and temple stone tilesets used by the Quad:
 res://assets/ninja_adventure/Backgrounds/Tilesets/TilesetWater.png
 res://assets/ninja_adventure/Backgrounds/Tilesets/TilesetVillageAbandoned.png
 res://assets/ninja_adventure/Backgrounds/Tilesets/TilesetRelief.png
 res://assets/ninja_adventure/Backgrounds/Tilesets/TilesetReliefDetail.png
+res://assets/ninja_adventure/Backgrounds/Tilesets/TilesetTemple.png
 
 The nighttime Slime sheet lives at
 res://assets/ninja_adventure/Actor/Monster/Slime/Slime.png.

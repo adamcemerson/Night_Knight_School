@@ -42,7 +42,7 @@ The active Godot 4.7 project lives in [`knight/`](knight/). Open `knight/project
 
 The playable Quad currently includes:
 
-- A scrollable Canal District corner with the Supply Inlet Canal, South Bridge, Dormitory and Kitchens, L-shaped Main Hall, outdoor training yard, and weathered Administrative Hall
+- A scrollable Canal District corner with the Supply Inlet Canal, South Bridge, continuous stone Dormitory and Kitchens, L-shaped stone Main Hall, stone-paved courtyard square, outdoor training yard, and weathered Administrative Hall
 - Four-direction walking with **WASD** or the **Arrow keys**, plus a following camera clamped to the map
 - A Day / Night lighting toggle on **T** or **N**, with warm lanterns that glow after dusk
 - Attacks on **Space** or **J**: Buddy swings a sword; Baerus Maxus casts a firebolt; Dracizard slashes with a fiery claw

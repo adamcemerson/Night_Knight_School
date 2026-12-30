@@ -81,6 +81,11 @@ func _run() -> void:
 	_expect(_point_hits_world(courtyard, Vector2(520, 80)), "Main Hall collision is solid")
 	_expect(_point_hits_world(courtyard, Vector2(312, 400)), "Administrative Hall collision is solid")
 	_expect(not _point_hits_world(courtyard, Vector2(344, 248)), "Quad spawn point is walkable")
+	_expect(not _point_hits_world(courtyard, Vector2(560, 304)), "Main Hall stone square is walkable")
+	_expect(props.get_cell_source_id(Vector2i(10, 5)) == 9, "Dormitory uses continuous Temple stone")
+	_expect(props.get_cell_source_id(Vector2i(33, 5)) == 9, "Main Hall uses continuous Temple stone")
+	_expect(props.get_cell_source_id(Vector2i(19, 25)) == 9, "Administrative Hall uses Temple stone")
+	_expect(ground.get_cell_source_id(Vector2i(35, 19)) == 9, "Main Hall square uses Temple paving")
 	_expect(not _point_hits_world(courtyard, Vector2(56, 224)), "South Bridge deck is walkable")
 	_expect(_point_hits_world(courtyard, Vector2(8, 224)), "South Bridge far edge is blocked")
 
