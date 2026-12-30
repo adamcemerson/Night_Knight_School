@@ -1,9 +1,9 @@
 extends Node2D
 
-## School courtyard starter room.
+## Hemington's Hero Academy Quad.
 ## T toggles a smooth lighting change between daytime school and nighttime adventure.
 ## C or Tab swaps the active playable character in place.
-## Night spawns practice slimes; Day keeps the courtyard peaceful.
+## Night spawns practice slimes; Day keeps the Quad peaceful.
 
 const DAY_COLOR := Color(1.0, 0.95, 0.84, 1.0)
 const NIGHT_COLOR := Color(0.36, 0.44, 0.72, 1.0)
@@ -17,11 +17,12 @@ const BAERUS_DATA := preload("res://resources/characters/baerus_maxus.tres")
 const DRACIZARD_DATA := preload("res://resources/characters/dracizard.tres")
 const SLIME_SCENE := preload("res://scenes/top_down/slime.tscn")
 
-## Clear yard spots away from the player start and the schoolhouse doorway.
+## Clear Quad spots away from the player start and building doorways.
 const SLIME_SPAWNS: Array[Vector2] = [
-	Vector2(52, 108),
-	Vector2(268, 84),
-	Vector2(292, 128),
+	Vector2(216, 136),
+	Vector2(424, 152),
+	Vector2(280, 312),
+	Vector2(488, 280),
 ]
 
 @onready var canvas_modulate: CanvasModulate = $CanvasModulate
@@ -31,6 +32,7 @@ const SLIME_SPAWNS: Array[Vector2] = [
 @onready var controls_label: Label = $HUD/ControlsLabel
 @onready var player: CharacterBody2D = $Entities/Buddy
 @onready var entities: Node2D = $Entities
+@onready var camera: Camera2D = $Camera2D
 
 var is_night := false
 var lighting_tween: Tween
@@ -43,12 +45,34 @@ var respawn_timers: Array[float] = []
 
 
 func _ready() -> void:
+	QuadMap.build(self)
+	_setup_follow_camera()
 	canvas_modulate.color = DAY_COLOR
 	roster = [BUDDY_DATA, BAERUS_DATA, DRACIZARD_DATA]
 	respawn_timers.resize(SLIME_SPAWNS.size())
 	respawn_timers.fill(-1.0)
 	_apply_active_character()
 	_update_hud()
+	QuadMap.set_lanterns_night(self, false)
+
+
+func _setup_follow_camera() -> void:
+	var map_size := QuadMap.map_pixel_size()
+	camera.limit_left = 0
+	camera.limit_top = 0
+	camera.limit_right = int(map_size.x)
+	camera.limit_bottom = int(map_size.y)
+	camera.limit_smoothed = true
+	camera.position_smoothing_enabled = true
+	camera.position_smoothing_speed = 8.0
+	if camera.get_parent() != player:
+		camera.reparent(player)
+	camera.position = Vector2.ZERO
+	camera.make_current()
+
+
+func get_camera() -> Camera2D:
+	return camera
 
 
 func _process(delta: float) -> void:
@@ -118,6 +142,7 @@ func _toggle_day_night() -> void:
 	lighting_tween = create_tween()
 	lighting_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	lighting_tween.tween_property(canvas_modulate, "color", target_color, TRANSITION_SECONDS)
+	QuadMap.set_lanterns_night(self, is_night)
 	if is_night:
 		_spawn_night_slimes()
 	else:
