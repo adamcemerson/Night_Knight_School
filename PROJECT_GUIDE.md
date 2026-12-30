@@ -4,7 +4,7 @@ This guide is the practical companion to [`README.md`](README.md). It is written
 
 Use this file for:
 
-- **Current status** — the active folder, the playable courtyard, controls, roster, and known leftovers
+- **Current status** — the active folder, the playable Quad, controls, roster, and known leftovers
 - **Character pipeline** — how `CharacterData` resources add new playable heroes
 - **Roadmap** — the Day / Night loop, remaining systems, and small milestones toward a first complete slice
 
@@ -29,24 +29,28 @@ Open **`knight/project.godot`** and make changes in **`knight/`**.
 
 ### Current prototype
 
-`knight/` is a playable **top-down courtyard prototype**. The school courtyard is the default F5 scene. Side-scrolling tutorial scenes remain in the project as leftovers.
+`knight/` is a playable **top-down Quad prototype**. Hemington's Hero Academy Quad is the default F5 scene. Side-scrolling tutorial scenes remain in the project as leftovers.
 
-What the courtyard currently includes:
+The Quad is the southeast corner of the Canal District. A stone-walled Supply Inlet Canal runs down the west edge, and the South Bridge crosses it toward King's Park and the Weaponsmith. The far side of the bridge is blocked for now. East of the canal stands the Dormitory and Kitchens, a long stone lodge with a terracotta roof, chimneys, and an east wing. The L-shaped Main Hall occupies the east side: a slate-roofed great hall behind a twin-towered gatehouse, with a porch facing the Quad and an east wing ending in a round tower. It has a fenced outdoor training yard attached to its south-east corner and a large flagstone square in front of its main entrance. The smaller Administrative Hall, a roofless ruin with a broken turret, sits at the south of the Quad; its front doorway is open, with barrels nearby. Dirt paths, trees, flowers, and lanterns connect the buildings. The map is 48 × 30 tiles, and the camera follows the active hero while staying inside those bounds.
 
-- A 16 × 16 Ninja Adventure yard with grass, dirt paths, trees, flowers, a south fence, and the orange-roof schoolhouse
+What the Quad currently includes:
+
+- 16 × 16 Ninja Adventure tiles for grass, paths, flagstone paving, canal water, stone banks, the wooden bridge, trees, fences, and yard props
+- Building sprites that sort by depth with the heroes, so a hero walks in front of doors and partly behind roofs
 - One shared player body that can become Buddy, Baerus Maxus, or Dracizard
 - Four-direction walking, with diagonal input normalized so speed stays even
 - Facing locked to up, down, left, and right for attacks
 - Buddy's directional sword swing, with a short-lived hitbox and slash effect
 - Baerus Maxus's firebolt, which travels in the facing direction and bursts on impact
 - Dracizard's fiery claw slash, which uses the same short-lived melee hitbox with slash and flame effects
-- A training dummy that flashes, shakes, plays a hit sound, and keeps a running hit counter
-- A Day / Night lighting tween on **T** or **N**, plus a HUD phase label
-- Nighttime slimes that wander, chase, take sword or firebolt hits, and award Combat XP
+- A training dummy in the outdoor practice yard that flashes, shakes, plays a hit sound, and keeps a running hit counter
+- A Day / Night lighting tween on **T** or **N**, plus lantern lights that turn on at Night
+- A HUD pinned to a `CanvasLayer` so Combat XP and controls stay crisp while the camera scrolls
+- Nighttime slimes that wander, chase, take sword, firebolt, or claw hits, and award Combat XP
 - Character swap on **C** or **Tab**
 - Background music through the `Music` autoload
 
-Day keeps the courtyard free of slimes. Night spawns three slimes at clear yard spots away from the player and the schoolhouse doorway. Defeated slimes respawn after a short delay while Night continues. Each slime defeat grants 5 Combat XP until the current cap of 15. When the cap is reached, the HUD and floating text tell the player to study by day.
+Day keeps the Quad free of slimes. Night spawns four slimes at clear spots away from the player and building doorways. Defeated slimes respawn after a short delay while Night continues. Each slime defeat grants 5 Combat XP until the current cap of 15. When the cap is reached, the HUD and floating text tell the player to study by day.
 
 Still ahead:
 
@@ -103,17 +107,18 @@ New playable heroes are added as Godot resources:
 1. Add a sprite sheet under `knight/assets/sprites/`.
 2. Create a `CharacterData` resource in `knight/resources/characters/`, using `knight/scripts/top_down/character_data.gd`.
 3. Fill in `character_name`, optional `nickname`, `character_class`, `attack_type` (`sword`, `firebolt`, or `claw`), the 1–10 stats, and `sprite_frames`. Directional heroes use `IdleDown` / `WalkDown` and the matching Up, Left, and Right clips. Non-directional heroes use `Idle` and `Walk`.
-4. Preload the new `.tres` file in `knight/scripts/top_down/courtyard.gd` and append it to the courtyard roster.
+4. Preload the new `.tres` file in `knight/scripts/top_down/courtyard.gd` and append it to the Quad roster.
 
-`CharacterData` lives at `res://scripts/top_down/character_data.gd`. The courtyard loads `buddy.tres`, `baerus_maxus.tres`, and `dracizard.tres`, then cycles that roster when the player swaps characters.
+`CharacterData` lives at `res://scripts/top_down/character_data.gd`. The Quad loads `buddy.tres`, `baerus_maxus.tres`, and `dracizard.tres`, then cycles that roster when the player swaps characters.
 
 ### Art and audio currently in use
 
-The courtyard uses the CC0 Ninja Adventure pack for tiles, Buddy, slimes, and combat effects, plus project-specific prototype sprites. Tiles and slime frames are 16 × 16.
+The Quad uses the CC0 Ninja Adventure pack for tiles, Buddy, slimes, and combat effects, plus project-specific prototype sprites. Tiles and slime frames are 16 × 16.
 
-| Asset | Path | Role in the courtyard |
+| Asset | Path | Role in the Quad |
 | --- | --- | --- |
-| Ninja Adventure tilesets | `knight/assets/ninja_adventure/Backgrounds/Tilesets/` | Grass, paths, schoolhouse, trees, fence, and yard props |
+| Ninja Adventure tilesets | `knight/assets/ninja_adventure/Backgrounds/Tilesets/` | Grass, paths, flagstones, canal water, stone banks, trees, weeds, fences, and yard props |
+| Quad buildings | `knight/assets/sprites/quad_buildings/` | Original Dormitory, Main Hall, and Administrative Hall sprites. Edit and rerun `tools/generate_quad_buildings.py` (Python 3 with Pillow) to change them; placement and collision live in `BUILDINGS` in `quad_map.gd` |
 | Knight sheet | `knight/assets/ninja_adventure/Actor/Character/Knight/SpriteSheet.png` | Buddy four-direction Idle / Walk / Attack frames |
 | Slime sheet | `knight/assets/ninja_adventure/Actor/Monster/Slime/Slime.png` | Nighttime slime bounce frames: Down, Up, Left, Right |
 | Baerus Maxus sheet | `knight/assets/sprites/baerus_maxus.png` | Baerus Maxus Idle / Walk frames |
@@ -134,14 +139,15 @@ Ninja Adventure credits live in [`knight/assets/ninja_adventure/ATTRIBUTION.txt`
 
 1. Open Godot Project Manager.
 2. Choose **Import** and select `knight/project.godot`, or open that file directly.
-3. Press **F5 / Run Project** to run the courtyard. **F6 / Run Current Scene** runs the scene currently open in the editor.
+3. Press **F5 / Run Project** to run Hemington's Quad. **F6 / Run Current Scene** runs the scene currently open in the editor.
 
 ### Current top-down scenes and scripts
 
 | File | Responsibility in the current prototype |
 | --- | --- |
-| `knight/scenes/top_down/courtyard.tscn` | Main courtyard: tiles, props, dummy, player, camera, lighting, and HUD |
-| `knight/scripts/top_down/courtyard.gd` | Day / Night toggle, slime spawn and despawn, Combat XP, roster swap, and HUD text |
+| `knight/scenes/top_down/courtyard.tscn` | Hemington's Quad: tile layers, dummy, player, camera, lighting, and HUD |
+| `knight/scripts/top_down/courtyard.gd` | Day / Night toggle, slime spawn and despawn, Combat XP, roster swap, camera follow, and HUD text |
+| `knight/scripts/top_down/quad_map.gd` | Paints the scrollable Quad, canal, bridge, buildings, training yard, lanterns, and map labels |
 | `knight/scenes/top_down/buddy.tscn` | Shared player body, collision, sword pivot, and attack audio |
 | `knight/scripts/top_down/buddy.gd` | Top-down movement, facing, sword swing, claw slash, firebolt cast, bump knockback, and invulnerability blink |
 | `knight/scenes/top_down/slime.tscn` | Reusable slime body, bounce frames, hurtbox, and hit sound |
@@ -160,7 +166,7 @@ Ninja Adventure credits live in [`knight/assets/ninja_adventure/ATTRIBUTION.txt`
 
 ### Current prototype loop
 
-The playable loop today is: enter the courtyard, walk around the yard, swap among Buddy, Baerus Maxus, and Dracizard, attack the training dummy, toggle Night to fight slimes for Combat XP, and return to Day to clear the yard. The dummy hit counter and Combat XP reset when the scene reloads. Save data, school lessons that raise the cap, potions, and hearts are still ahead.
+The playable loop today is: enter Hemington's Quad, walk the paths and South Bridge, swap among Buddy, Baerus Maxus, and Dracizard, practice on the training dummy in the outdoor yard, toggle Night to fight slimes for Combat XP, and return to Day to clear the grounds. The dummy hit counter and Combat XP reset when the scene reloads. Save data, school lessons that raise the cap, potions, and hearts are still ahead.
 
 ### Folder structure
 
@@ -174,7 +180,7 @@ Night_Knight_School/
 │   ├── export_presets.cfg
 │   ├── default_bus_layout.tres
 │   ├── scenes/
-│   │   ├── top_down/                # Current courtyard prototype
+│   │   ├── top_down/                # Current Quad prototype
 │   │   │   ├── courtyard.tscn
 │   │   │   ├── buddy.tscn
 │   │   │   ├── training_dummy.tscn
@@ -191,6 +197,7 @@ Night_Knight_School/
 │   ├── scripts/
 │   │   ├── top_down/
 │   │   │   ├── courtyard.gd
+│   │   │   ├── quad_map.gd
 │   │   │   ├── buddy.gd
 │   │   │   ├── character_data.gd
 │   │   │   ├── training_dummy.gd
@@ -212,6 +219,7 @@ Night_Knight_School/
 │       ├── music/
 │       ├── fonts/
 │       └── LICENSE & CREDITS.txt
+├── tools/                           # Quad building sprite generator
 └── knights/                         # Older leftover Godot project
 ```
 
@@ -255,14 +263,14 @@ Night Knight School is viewed from above, like the original *Legend of Zelda*:
 - Simple, readable combat and interaction
 - Clear feedback for health, XP, XP cap, and items such as potions
 
-The courtyard already covers the first playable overhead room: walking, collision, a following camera, three heroes, a practice target, Day / Night lighting, and nighttime slimes. Later work can add more rooms, a follow camera for larger maps, hearts, and school lessons that raise the XP cap.
+The Quad already covers the first playable overhead map: walking, collision, a following camera clamped to the grounds, three heroes, a practice target, Day / Night lighting, and nighttime slimes. Later work can add more rooms, hearts, and school lessons that raise the XP cap.
 
 | Piece | Status | Role |
 | --- | --- | --- |
 | Player scene | Implemented | Shared courtyard body with four-direction movement, facing, sword swing, claw slash, and firebolt cast |
 | Character roster | Implemented | Buddy, Baerus Maxus, and Dracizard, swapped in place from `CharacterData` resources |
-| Courtyard room | Implemented | Overhead starter yard with walls, props, and a training dummy |
-| Camera | Implemented | Fixed courtyard camera that frames the 320 × 192 room |
+| Quad map | Implemented | Scrollable Hemington's Quad with canal, bridge, three halls, and a training yard |
+| Camera | Implemented | Follow camera clamped to the 768 × 480 Quad bounds |
 | HUD | Partial | Phase, active hero, Combat XP, XP cap, and controls. Hearts and items are still ahead |
 | Enemies | Partial | Nighttime slimes wander, chase, and grant Combat XP when defeated |
 | Day scene / flow | Planned | School lessons and potion practice that raise the XP cap |
@@ -277,7 +285,7 @@ Build the loop in the same terms as the README:
 2. **Night (Real world):** the player explores, fights, and earns **real XP and strength**, never above the current cap.
 3. **Synergy:** school without night practice leaves potential unused. Night practice without school hits the cap and stops growth.
 
-The courtyard Day / Night toggle is the first visible piece of that cycle. Start the full loop with one school area and one night area so the cap is easy to see and test.
+The Quad Day / Night toggle is the first visible piece of that cycle. Start the full loop with one school area and one night area so the cap is easy to see and test.
 
 ### Character roster plan
 
@@ -294,7 +302,7 @@ The courtyard Day / Night toggle is the first visible piece of that cycle. Start
 
 Work in small, playable steps. Each milestone should be easy to run with F5 and easy to explain.
 
-1. **Courtyard starter room.** Done. The overhead yard, walking, collision, camera, HUD, Day / Night lighting, roster swap, attacks, and training dummy are playable.
+1. **Courtyard starter room.** Done. The overhead yard, walking, collision, camera, HUD, Day / Night lighting, roster swap, attacks, and training dummy are playable. The starter yard has since expanded into the scrollable Hemington's Hero Academy Quad.
 2. **One night encounter.** Done. Nighttime slimes use the same `receive_hit()` path as the training dummy. Day clears the yard, and defeated slimes respawn while Night continues.
 3. **XP with a visible cap.** Done in a first form. Slime defeats award Combat XP, the HUD shows current XP and the cap, and XP stops at the cap until a daytime lesson raises it.
 4. **One school lesson.** Add a short day activity that raises the XP cap in that area, then return to night adventuring so the new cap can be used.
@@ -314,4 +322,4 @@ After that first slice, expand maps, add more lessons and potions, and bring in 
 
 ## Credits
 
-Courtyard tiles, Buddy, slime, sword, slash, flame, and firebolt art come from the CC0 Ninja Adventure pack by Pixel-boy and AAA. See [`knight/assets/ninja_adventure/ATTRIBUTION.txt`](knight/assets/ninja_adventure/ATTRIBUTION.txt). Music, sound effects, and fonts come from the Brackeys pack; see [`knight/assets/LICENSE & CREDITS.txt`](knight/assets/LICENSE%20&%20CREDITS.txt). Baerus Maxus, Dracizard, and the training dummy are project prototype art. Repository source is under the MIT [`LICENSE`](LICENSE).
+Quad tiles, Buddy, slime, sword, slash, flame, and firebolt art come from the CC0 Ninja Adventure pack by Pixel-boy and AAA. See [`knight/assets/ninja_adventure/ATTRIBUTION.txt`](knight/assets/ninja_adventure/ATTRIBUTION.txt). Music, sound effects, and fonts come from the Brackeys pack; see [`knight/assets/LICENSE & CREDITS.txt`](knight/assets/LICENSE%20&%20CREDITS.txt). Baerus Maxus, Dracizard, and the training dummy are project prototype art. Repository source is under the MIT [`LICENSE`](LICENSE).
