@@ -31,11 +31,12 @@ Open **`knight/project.godot`** and make changes in **`knight/`**.
 
 `knight/` is a playable **top-down Quad prototype**. Hemington's Hero Academy Quad is the default F5 scene. Side-scrolling tutorial scenes remain in the project as leftovers.
 
-The Quad is the southeast corner of the Canal District. A stone-walled Supply Inlet Canal runs down the west edge, and the South Bridge crosses it toward King's Park and the Weaponsmith. The far side of the bridge is blocked for now. East of the canal stands the long stone Dormitory and Kitchens. The L-shaped stone Main Hall occupies the east side, with a fenced outdoor training yard attached to its south-east corner and a large flagstone square in front of its main entrance. The smaller Administrative Hall sits at the south of the Quad; its front doorway is open, with barrels nearby. Dirt paths, trees, flowers, and lanterns connect the buildings. The map is 48 × 30 tiles, and the camera follows the active hero while staying inside those bounds.
+The Quad is the southeast corner of the Canal District. A stone-walled Supply Inlet Canal runs down the west edge, and the South Bridge crosses it toward King's Park and the Weaponsmith. The far side of the bridge is blocked for now. East of the canal stands the Dormitory and Kitchens, a long stone lodge with a terracotta roof, chimneys, and an east wing. The L-shaped Main Hall occupies the east side: a slate-roofed great hall behind a twin-towered gatehouse, with a porch facing the Quad and an east wing ending in a round tower. It has a fenced outdoor training yard attached to its south-east corner and a large flagstone square in front of its main entrance. The smaller Administrative Hall, a roofless ruin with a broken turret, sits at the south of the Quad; its front doorway is open, with barrels nearby. Dirt paths, trees, flowers, and lanterns connect the buildings. The map is 48 × 30 tiles, and the camera follows the active hero while staying inside those bounds.
 
 What the Quad currently includes:
 
-- 16 × 16 Ninja Adventure tiles for grass, paths, flagstone paving, continuous stone academy halls, canal water, stone banks, the wooden bridge, weathered village walls, trees, fences, and yard props
+- 16 × 16 Ninja Adventure tiles for grass, paths, flagstone paving, canal water, stone banks, the wooden bridge, trees, fences, and yard props
+- Building sprites that sort by depth with the heroes, so a hero walks in front of doors and partly behind roofs
 - One shared player body that can become Buddy, Baerus Maxus, or Dracizard
 - Four-direction walking, with diagonal input normalized so speed stays even
 - Facing locked to up, down, left, and right for attacks
@@ -116,7 +117,8 @@ The Quad uses the CC0 Ninja Adventure pack for tiles, Buddy, slimes, and combat 
 
 | Asset | Path | Role in the Quad |
 | --- | --- | --- |
-| Ninja Adventure tilesets | `knight/assets/ninja_adventure/Backgrounds/Tilesets/` | Grass, paths, academy halls, canal water, abandoned walls, stone banks, trees, fences, and yard props |
+| Ninja Adventure tilesets | `knight/assets/ninja_adventure/Backgrounds/Tilesets/` | Grass, paths, flagstones, canal water, stone banks, trees, weeds, fences, and yard props |
+| Quad buildings | `knight/assets/sprites/quad_buildings/` | Original Dormitory, Main Hall, and Administrative Hall sprites. Edit and rerun `tools/generate_quad_buildings.py` (Python 3 with Pillow) to change them; placement and collision live in `BUILDINGS` in `quad_map.gd` |
 | Knight sheet | `knight/assets/ninja_adventure/Actor/Character/Knight/SpriteSheet.png` | Buddy four-direction Idle / Walk / Attack frames |
 | Slime sheet | `knight/assets/ninja_adventure/Actor/Monster/Slime/Slime.png` | Nighttime slime bounce frames: Down, Up, Left, Right |
 | Baerus Maxus sheet | `knight/assets/sprites/baerus_maxus.png` | Baerus Maxus Idle / Walk frames |
@@ -217,6 +219,7 @@ Night_Knight_School/
 │       ├── music/
 │       ├── fonts/
 │       └── LICENSE & CREDITS.txt
+├── tools/                           # Quad building sprite generator
 └── knights/                         # Older leftover Godot project
 ```
 

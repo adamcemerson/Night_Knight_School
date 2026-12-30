@@ -42,7 +42,7 @@ The active Godot 4.7 project lives in [`knight/`](knight/). Open `knight/project
 
 The playable Quad currently includes:
 
-- A scrollable Canal District corner with the Supply Inlet Canal, South Bridge, continuous stone Dormitory and Kitchens, L-shaped stone Main Hall, stone-paved courtyard square, outdoor training yard, and weathered Administrative Hall
+- A scrollable Canal District corner with the Supply Inlet Canal, South Bridge, terracotta-roofed Dormitory and Kitchens, castle-style L-shaped Main Hall, stone-paved courtyard square, outdoor training yard, and ruined Administrative Hall
 - Four-direction walking with **WASD** or the **Arrow keys**, plus a following camera clamped to the map
 - A Day / Night lighting toggle on **T** or **N**, with warm lanterns that glow after dusk
 - Attacks on **Space** or **J**: Buddy swings a sword; Baerus Maxus casts a firebolt; Dracizard slashes with a fiery claw
@@ -90,7 +90,8 @@ New heroes are added as `CharacterData` resources under `knight/resources/charac
 | [`README.md`](README.md) | Overview of the Night Knight School vision and current status |
 | [`PROJECT_GUIDE.md`](PROJECT_GUIDE.md) | Developer guide: Quad prototype, character pipeline, leftovers, and next milestones |
 | [`knight/`](knight/) | Active Godot project |
+| [`tools/`](tools/) | Python script that draws the Quad building sprites |
 | [`knights/`](knights/) | Older leftover Godot project from the initial commit |
 | [`LICENSE`](LICENSE) | MIT license for this repository |
 
-Quad tiles, Buddy, slime, sword, slash, flame, and firebolt art come from the CC0 Ninja Adventure pack by Pixel-boy and AAA. Credits live in [`knight/assets/ninja_adventure/ATTRIBUTION.txt`](knight/assets/ninja_adventure/ATTRIBUTION.txt). Music, sound effects, and fonts come from the Brackeys tutorial pack; see [`knight/assets/LICENSE & CREDITS.txt`](knight/assets/LICENSE%20&%20CREDITS.txt). Baerus Maxus, Dracizard, and the training dummy are project-specific prototype art.
+Quad tiles, Buddy, slime, sword, slash, flame, and firebolt art come from the CC0 Ninja Adventure pack by Pixel-boy and AAA. Credits live in [`knight/assets/ninja_adventure/ATTRIBUTION.txt`](knight/assets/ninja_adventure/ATTRIBUTION.txt). Music, sound effects, and fonts come from the Brackeys tutorial pack; see [`knight/assets/LICENSE & CREDITS.txt`](knight/assets/LICENSE%20&%20CREDITS.txt). Baerus Maxus, Dracizard, the training dummy, and the Quad buildings are project-specific prototype art.
